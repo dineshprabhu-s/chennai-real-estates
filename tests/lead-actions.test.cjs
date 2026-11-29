@@ -185,8 +185,22 @@ async function main() {
     ['status', 'new'],
   ]);
 
-  // --- Status: all six allowed values -----------------------------------
-  for (const status of constants.leadStatusOptions.map((option) => option.value)) {
+  // Conversion is recorded through the transactional deal action instead.
+  reset();
+  result = await actions.updateBrokerLeadStatus('LEAD-2001', 'converted');
+  assert.equal(result.kind, 'validation');
+  assert.deepEqual(events, [['auth']]);
+
+  reset();
+  scenario.lead = { id: 'LEAD-2001', status: 'converted', is_demo: false };
+  scenario.errors.leadsUpdate = { code: 'P1001' };
+  result = await actions.updateBrokerLeadStatus('LEAD-2001', 'contacted');
+  assert.equal(result.kind, 'conflict');
+  assert.match(result.message, /recorded deal/);
+  assert.equal(writes().length, 0);
+
+  // --- Status: other allowed values -------------------------------------
+  for (const status of constants.leadStatusOptions.map((option) => option.value).filter((value) => value !== 'converted')) {
     reset();
     const previous = status === 'new' ? 'contacted' : 'new';
     scenario.lead = { id: 'LEAD-2001', status: previous, is_demo: false };
@@ -388,7 +402,7 @@ async function main() {
   assert(client.includes('updateBrokerLeadStatus'));
   assert(client.includes('addBrokerLeadNote'));
   assert(client.includes('from "./actions"'));
-  assert((client.match(/router\.refresh\(\)/g) ?? []).length === 2);
+  assert((client.match(/router\.refresh\(\)/g) ?? []).length === 3);
   assert(client.includes('pending !== null'));
   assert(client.includes('!selectedLead || pending !== null || selectedLead.isDemo'));
   assert(client.includes('selectedLead.isDemo'));

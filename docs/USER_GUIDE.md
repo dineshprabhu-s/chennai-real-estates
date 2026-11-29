@@ -132,7 +132,11 @@ The website collects the enquiry; the broker and customer arrange any visit sepa
 
 The admin area is for authorized broker accounts. It is separate from the public website and provides property and enquiry management. Its navigation includes **Dashboard**, **Properties**, **Add Property**, **Leads / Enquiries**, **Customers** and **Areas**.
 
-The dashboard shows saved property records and enquiry information:
+The dashboard shows saved property records and enquiry information. Its financial summary shows the number of deals, cumulative brokerage received and the balance due; **Recent deals** lists the associated enquiry, customer, property, closing date, deal value, received amount and payment status. “Revenue this month” counts brokerage received on deals closed in the current Indian calendar month, even if a later receipt is recorded against that deal; it is not a dated payment ledger.
+
+To record a deal, open a non-demo enquiry linked to a property and select **Converted**. New live conversions require a recorded deal. Enter the agreed deal value, brokerage due and received, closing date, and any receipt reference or notes. Percentage brokerage suggestions update as the agreed price changes until you edit the brokerage amount yourself; review the final amount before saving. The enquiry becomes converted and the property becomes sold for a sale, or unavailable for a rental or lease. An already-sold sale property cannot be closed again. Each enquiry can have one recorded deal, and an enquiry with a deal cannot be reopened or reassigned to another property. A receipt history, correction workflow and screen for later payments are not available in this MVP.
+
+Other dashboard cards include:
 
 | Dashboard card | What it counts |
 |---|---|
@@ -264,7 +268,7 @@ The details view shows contact information, source, created date, interested pro
 | **Converted** | The enquiry became a completed deal. |
 | **Closed / lost** | The enquiry did not proceed. |
 
-To update a non-demo enquiry, open it and select a value under **Lead status**. The website saves the selection; there is no separate Save button for this control. Wait for the saving indicator and feedback, then check the status. A conflicting or failed update asks you to refresh or retry. An activity entry is normally added; if the status saved but the history entry could not be recorded, the website reports a warning. A status is a record of your work, not an automatic customer notification or property-status change.
+To update a non-demo enquiry, open it and select a value under **Lead status**. Other statuses save without a separate Save button. Selecting **Converted** instead opens the deal form described in section 9; the status changes only after the deal is saved. Wait for feedback and check the saved status. A conflicting or failed update asks you to refresh or retry. For ordinary status changes, the website reports a warning if the status saved but its history entry could not be recorded. Deal conversion records its activity together with the deal and property status. Status changes do not automatically notify the customer.
 
 ### Customer records and enquiry history
 
@@ -340,7 +344,7 @@ flowchart TD
 - Property images are illustrations; files selected in the broker form are previews and are not uploaded.
 - Property counts include any sample properties stored in the catalogue; confirm which records are real before relying on the figures.
 - Demo enquiries are labeled and read-only; do not treat them as real customer requests. A customer derived only from seeded demo enquiries is also read-only, while a customer with any real enquiry can be edited.
-- Customer records are matched by phone number only. Two customers are not merged automatically, and an ambiguous number is not guessed; correct a phone number in **Customers** if needed. The customer database changes require disposable-database and staging verification before you rely on them in a live environment.
+- Customer records are matched by phone number only. Two customers are not merged automatically, and an ambiguous number is not guessed; correct a phone number in **Customers** if needed. Verify the target environment and its customer data before relying on it for live work.
 - Contact details must be configured correctly before customers can rely on the phone, email or optional WhatsApp links.
 - The site does not offer a customer appointment calendar, saved-property account, external notification alerts or a property-delete control in the described workflows.
 

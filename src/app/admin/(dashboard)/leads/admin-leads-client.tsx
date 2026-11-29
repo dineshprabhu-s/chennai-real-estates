@@ -23,6 +23,7 @@ import { LeadStatusBadge } from "@/components/admin/badges";
 import { AdminDataTable, type AdminTableColumn } from "@/components/admin/data-table";
 import { ActionFeedback } from "@/components/admin/action-feedback";
 import { AdminModal } from "@/components/admin/modal";
+import { RecordDealDialog } from "@/components/admin/record-deal-dialog";
 import { StatCard } from "@/components/admin/stat-card";
 import { EmptyState } from "@/components/common/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -99,6 +100,7 @@ export function AdminLeadsClient({
   const [noteDraft, setNoteDraft] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [pending, setPending] = useState<"status" | "note" | null>(null);
+  const [dealLead, setDealLead] = useState<BrokerLead | null>(null);
   const skipInitial = useRef(true);
   const leads = data.leads;
   const selectedLead = (deepLead?.id === selectedId ? deepLead : null) ?? leads.find((lead) => lead.id === selectedId) ?? null;
@@ -148,6 +150,11 @@ export function AdminLeadsClient({
 
     if (nextStatus === selectedLead.status) {
       setFeedback(`${selectedLead.id} is already "${leadStatusLabels[nextStatus]}".`);
+      return;
+    }
+
+    if (nextStatus === "converted") {
+      setDealLead(selectedLead);
       return;
     }
 
@@ -538,7 +545,7 @@ export function AdminLeadsClient({
       ) : null}
 
       <AdminModal
-        open={selectedLead !== null}
+        open={selectedLead !== null && dealLead === null}
         onClose={() => setSelectedId(null)}
         variant="drawer"
         title={selectedLead ? selectedLead.name : "Enquiry"}
@@ -790,6 +797,14 @@ export function AdminLeadsClient({
           </div>
         ) : null}
       </AdminModal>
+      {dealLead ? <RecordDealDialog lead={dealLead} onClose={() => setDealLead(null)} onSaved={(message) => {
+        const id = dealLead?.id;
+        setDealLead(null);
+        setFeedback(message);
+        setRevision((value) => value + 1);
+        router.refresh();
+        if (id) void refreshSelected(id);
+      }} /> : null}
     </div>
   );
 }

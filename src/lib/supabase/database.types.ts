@@ -7,6 +7,16 @@ import type {
  * A number has already undergone JavaScript floating-point conversion. */
 export type DatabaseNumeric = number | string;
 
+/** Broker-only projection; the financial RPC returns exact decimal text. */
+export interface BrokerDealRow {
+  id: string; lead_id: string; customer_id: string | null; property_id: string;
+  deal_value: DatabaseNumeric; brokerage_due: DatabaseNumeric;
+  brokerage_received: DatabaseNumeric; payment_status: import("@/types/deal").DealPaymentStatus;
+  closing_date: string;
+  customers: { name: string } | null;
+  properties: { title: string } | null;
+}
+
 /** Only the columns granted to anon and selected by public property queries. */
 export interface PublicPropertyRow {
   id: string; slug: string; title: string; summary: string;

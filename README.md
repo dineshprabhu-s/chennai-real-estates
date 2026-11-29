@@ -7,7 +7,9 @@ A single-broker property catalogue for Madipakkam and nearby Chennai localities.
 - [Technical overview and engineering onboarding](docs/TECHNICAL_OVERVIEW.md) — architecture, schema, security, development and operations.
 - [Website user guide](docs/USER_GUIDE.md) — instructions for property seekers and brokers.
 
-The application source and checked-in migrations are the source of truth. These documents include the current working-tree implementation; live deployment and staging verification must be established separately.
+The application source and checked-in migrations are the source of truth. These documents describe the current working-tree implementation. Production deployment has not been verified.
+
+The broker dashboard includes a closed-deal ledger and financial summary. Direct ledger writes are restricted to the broker-checked conversion operation; new live lead conversions require a deal, sales already marked sold cannot be closed again, and a lead with a deal cannot be reopened. The ledger migration was applied to the current staging project through its SQL editor on 2026-11-29, and a broker conversion was verified in a browser. The SQL editor application did not register a migration-history entry. A previously proposed alternative brokerage schema is incompatible with this ledger; inspect each target before applying the migration.
 
 ## Current functionality
 
@@ -18,6 +20,7 @@ The application source and checked-in migrations are the source of truth. These 
 - Broker login and admin pages use Supabase Auth, verified broker claims and row-level security. Broker property create, edit and availability updates, and lead status updates and notes, are connected to Supabase. The inbox searches and filters lead history in database-backed pages of 25, with exact matching and overall counts.
 - A broker-only Customers workspace lists customers with server-side search, sorting and 25-row pages, shows repeat-enquiry and activity metrics, and opens a customer's complete enquiry history. Customer name, phone and email can be edited; a phone number already owned by another customer is rejected instead of merging histories. Customers derived only from seeded demo enquiries are read-only.
 - The admin dashboard shows database property counts and recent listings. Brokers can add, edit and activate or deactivate areas. Demo enquiries remain labeled and read-only through the application.
+- Recording a deal during lead conversion saves the sale or rental outcome, brokerage due and received, and a closing activity atomically. The dashboard displays financial totals and recent deals.
 
 ## Current limitations
 
@@ -28,7 +31,8 @@ The application source and checked-in migrations are the source of truth. These 
 - The enquiry honeypot and one-minute duplicate guard are not comprehensive abuse protection. The anonymous enquiry function is directly callable; production abuse controls still need a design and verification.
 - JavaScript-disabled enquiry behavior, deployment settings, monitoring, backups, privacy and retention procedures require verification. A streamed missing-detail page may show the not-found UI with HTTP 200.
 - In-app notifications are shared between broker accounts; email, WhatsApp, SMS and push alerts are not implemented. No appointment booking is implemented. Confirm property details, prices and availability with the broker.
-- The customer migration and its RLS, view and RPC changes are checked in but have not been applied or verified against a deployed database in this repository state.
+- Brokerage payments are stored as one cumulative amount on each deal. There is no later-payment editing screen, payment history, or deal correction workflow; monthly revenue is attributed to the closing month rather than individual receipt dates.
+- Staging contained no recorded migration history or built-in backups when checked on 2026-11-29. Reconcile its history and establish a verified recovery path before future migrations. Staging contains a clearly labelled ledger test deal that affects financial totals.
 
 ## Technology
 
@@ -92,6 +96,7 @@ node tests/contact-prehydration.test.cjs
 node tests/lead-history.test.cjs
 node tests/lead-read.test.cjs
 node tests/lead-actions.test.cjs
+node tests/deal-actions.test.cjs
 node tests/customer-validation.test.cjs
 node tests/customer-queries.test.cjs
 node tests/customer-actions.test.cjs
@@ -103,11 +108,11 @@ node tests/property-list-refresh.test.cjs
 node tests/property-pages.test.cjs
 ```
 
-These harnesses include mocks and static checks; they do not replace browser or database integration testing. `tests/sql/public-lead-rpc.sql`, `tests/sql/broker-notifications.sql` and `tests/sql/customer-centric-enquiries.sql` are separate verification scripts for a disposable local or staging database. The older scripts use psql commands; the customer script uses SQL compatible with the SQL Editor. Review each script and target before running it; do not run test writes against production. The customer script has not been executed in this repository state. Lead-history filtering, customer search and pagination, related-property search and notification polling still require staging verification.
+These harnesses include mocks and static checks; they do not replace browser or database integration testing. `tests/sql/public-lead-rpc.sql`, `tests/sql/broker-notifications.sql`, `tests/sql/customer-centric-enquiries.sql`, and `tests/sql/ledger-conversion-security.sql` are separate verification scripts for a disposable database. Review each script and target before running it; rolled-back inserts can still consume sequence values. Do not run test writes against production. The ledger SQL and concurrent conversions were tested locally with simulated Supabase roles; one partially paid conversion was also checked through the staging-backed browser. Broader customer and notification scenarios still require independent verification.
 
 ## Database and security
 
-The checked-in migrations, including the broker notification migration and the customer-centric enquiry migration, are in `supabase/migrations/`; apply and verify them in a nonproduction environment before relying on customers or notifications. The latest migration adds a `customers` table, a nullable `leads.customer_id` link, a broker-only summary view, notification customer context and an updated public submission function. It preserves existing lead IDs, statuses, sources, messages, notes, activities and demo markers while creating one customer per normalized phone. `supabase/seed.sql` contains sample data. Do not rewrite an already-applied migration. Confirm the target and migration history before applying a reviewed forward migration, and verify grants and policies in a disposable environment.
+The checked-in migrations, including notifications, customer-centric enquiries and the fresh-database deals ledger, are in `supabase/migrations/`. Apply and verify them in a nonproduction environment before relying on these features. The customer migration adds a `customers` table, a nullable `leads.customer_id` link, a broker-only summary view, notification customer context and an updated public submission function. It preserves existing lead IDs, statuses, sources, messages, notes, activities and demo markers while creating one customer per normalized phone. `supabase/seed.sql` contains sample data. Do not rewrite an already-applied migration. Confirm the target and migration history before applying a reviewed forward migration, and verify grants and policies in a disposable environment.
 
 Anonymous property reads exclude the private `description`, `address` and `whatsapp_reference` columns. Broker operations use a request-bound client and server-side role checks. Public enquiries use a separate cookie-free anonymous client and a narrow database function. See the [technical overview](docs/TECHNICAL_OVERVIEW.md) for the full access model, migration notes and known operational gaps.
 

@@ -1,8 +1,14 @@
 # Chennai Real Estates: technical overview
 
-**Purpose:** engineering onboarding and maintenance reference. **Repository review:** 2026-11-11, on `main` at committed checkpoint `c362bdec76a38ce49595219a0cbec6e59c060330` plus the uncommitted lead-history and customer-centric enquiry changes. This review does not verify staging or production state.
+**Purpose:** engineering onboarding and maintenance reference. **Repository review:** 2026-11-29, on `main` at committed checkpoint `08bd24365d5f32176f4b154a55485c4332fd4882` plus the uncommitted ledger changes. The staging observations below are point-in-time checks; production state is not verified.
 
 This documents checked-in source and SQL, not the state of a deployed database. Source code and migrations are authoritative; update this guide when architecture, schema, authorization, security, or major workflows change. The discarded phone-rate-limit experiment is not implemented.
+
+### Closed-deal ledger
+
+`20261121000000_deals_ledger.sql` follows this checkout's earlier migrations and is incompatible with an older alternative brokerage schema. Its broker-readable `deals` table stores one deal per lead, the linked customer and property, closing date, value, brokerage due and received, derived payment status, receipt and notes. IDs share the property ID sequence. Direct deal writes are not granted to authenticated users. The security-definer `record_closed_deal` RPC uses an empty search path, explicitly checks broker claims, locks the lead and property, and atomically inserts the deal, converts the lead, closes the property and records an activity. It rejects already-sold sale properties. A database trigger requires a deal for new live conversions and prevents reopening or reassigning the property of a lead with a deal. Existing converted leads without deals remain editable, and seeded converted demo leads remain supported; a converted demo lead cannot be changed to live without a deal. Percentage brokerage suggestions follow the agreed price until manually overridden. Aggregate financial amounts are returned as decimal text; monthly revenue is the received amount on deals closed in the current Indian calendar month, not a record of payments made in that month. There is no payment history or later-payment editing UI in this MVP.
+
+On 2026-11-29 the ledger SQL was applied manually in the current staging project's SQL editor, after confirming no existing ledger objects. The table, RLS and function grants were inspected, and a browser test created a partially paid deal, converted its test enquiry, closed its test sale property and verified dashboard totals. Staging test records `MAD-0014`, `LEAD-1072` and `DEAL-0015` remain and affect dashboard totals. Local disposable PostgreSQL tests covered roles, rollback and two-connection conversion races. These observations do not establish production deployment or exhaustive staging authorization coverage.
 
 ## 1. Project introduction
 
@@ -89,7 +95,7 @@ Public routes depend on anonymous queries and shared presentation; broker routes
 | `/contact` | Public enquiry | `ContactForm`, optional explicit property context |
 | `/admin` | Admin redirect | Redirects to dashboard, subject to proxy |
 | `/admin/login` | Public login | `LoginForm`, `loginAction`, Supabase Auth |
-| `/admin/dashboard` | Broker overview | Supabase property and lead stats and recent records |
+| `/admin/dashboard` | Broker overview | Supabase property, lead and ledger stats and recent records |
 | `/admin/properties` | Broker listing | `AdminPropertiesClient`, broker property/area reads |
 | `/admin/properties/new` | Broker create | `PropertyForm`, broker areas, create action |
 | `/admin/properties/[id]/edit` | Broker edit | Broker reads, `PropertyForm`, update action |
@@ -112,6 +118,9 @@ erDiagram
   LEADS ||--o{ LEAD_NOTES : lead_id
   LEADS ||--o{ LEAD_ACTIVITIES : lead_id
   LEADS o|--o| BROKER_NOTIFICATIONS : lead_id
+  LEADS ||--o| DEALS : lead_id
+  PROPERTIES ||--o{ DEALS : property_id
+  CUSTOMERS o|--o{ DEALS : customer_id
 ```
 
 ### Areas
@@ -208,6 +217,10 @@ The customer migration backfills `leads.customer_id` by grouping existing leads 
 
 `public.broker_customer_summary` is `security_invoker`, so customer and lead RLS still apply. It exposes current customer fields plus `enquiry_count`, `active_enquiry_count` (new, contacted, visit-scheduled or negotiation), `latest_enquiry_at`, `is_demo` (true only when every linked enquiry is demo) and the latest activity label/time. It is granted to `authenticated` only; anonymous users have no grant.
 
+### Closed deals
+
+The ledger migration creates `public.deals` with a generated `DEAL-` ID that consumes `property_id_seq`; the unique, required `lead_id` and required `property_id` restrict deletion, and the optional `customer_id` is set to null if that customer is deleted. `deal_value`, `brokerage_due` and `brokerage_received` are `numeric(14,2)`: value must be positive, brokerage amounts nonnegative, and received cannot exceed due. `payment_status` must agree with those amounts: equal is `paid`, a positive partial receipt is `partially-paid`, and otherwise it is `pending`. The table also stores required `closing_date`, nullable `receipt_number` and `notes`, and created/updated timestamps. Indexes cover closing date and payment status. The browser form accepts decimal strings, rounds a suggested percentage brokerage to the nearest paise, and lets the broker override it.
+
 `MAD-...` and `LEAD-...` are business IDs; Auth user IDs belong to Supabase Auth. There is no image table in these migrations.
 
 ### Enum data dictionary
@@ -225,6 +238,7 @@ The customer migration backfills `leads.customer_id` by grouping existing leads 
 | `verification_status` | `sample`, `broker-confirmed` |
 | `lead_status` | `new`, `contacted`, `visit-scheduled`, `negotiation`, `converted`, `closed-lost` |
 | `lead_source` | `website-form`, `property-enquiry`, `whatsapp`, `phone` |
+| `deal_payment_status` | `paid`, `partially-paid`, `pending` |
 
 Indexes: `properties_area_slug_idx`, `properties_status_idx`, partial `properties_public_browse_idx`, partial `properties_public_featured_idx`, `properties_updated_at_idx`, partial `areas_active_idx`, `leads_status_idx`, `leads_created_at_idx`, `leads_property_id_idx`, `leads_customer_created_idx`, `lead_notes_lead_created_idx`, `lead_activities_lead_occurred_idx`, and PK/unique indexes including the customer normalized-phone key. Areas and leads use timestamp updated-at triggers; properties use a date trigger; customers use a timestamp trigger. Exact check names and RLS policies are in the migrations; access is summarized in §9.
 
@@ -276,7 +290,7 @@ sequenceDiagram
 
 ## 9. Database security and row-level security
 
-The five original tables and the broker notification and customer tables have RLS. `public.is_broker()` is security-invoker, has an empty search path, and checks JWT `app_metadata.role`; authenticated users may execute it. Grants permit operations, policies restrict rows.
+The five original tables, broker notification, customer and deal tables have RLS. `public.is_broker()` is security-invoker, has an empty search path, and checks JWT `app_metadata.role`; authenticated users may execute it. Grants permit operations, policies restrict rows.
 
 | Resource | Anonymous | Authenticated non-broker | Authenticated broker |
 |---|---|---|---|
@@ -287,6 +301,8 @@ The five original tables and the broker notification and customer tables have RL
 | `broker_customer_summary` view | No grant | No matching policy | Select under invoker RLS |
 | Lead/note/activity tables | No direct access | No matching policy | CRUD under broker policies |
 | Broker notifications | No direct access | No matching policy | Read and update read timestamp only |
+| Deals | No direct access | No matching policy | Read under broker RLS; no direct insert/update/delete grant |
+| `record_closed_deal` | No execute grant | Execution rejected by broker check | Execute guarded atomic conversion |
 | `submit_public_lead` | Execute | No execute grant | No authenticated execute grant; public client remains anon |
 
 Authenticated table CRUD grants are constrained by broker policies with `USING` and `WITH CHECK`. Anonymous has no direct lead-table, customer-table or sequence grants. Authenticated receives usage on property, lead and note sequences, but not the customer sequence: only the security-definer RPC creates customers. The customer update grant exists because brokers edit the current name, phone and email; the generated normalized-phone column still enforces uniqueness. The RPC is owned by `postgres`, `SECURITY DEFINER`, `RETURNS void`, has empty `search_path` and explicit execute grants/revokes. `normalize_customer_phone` is executable by `authenticated` only so a broker phone update can recalculate the generated column.
@@ -376,7 +392,7 @@ Property actions revalidate the admin list/edit, home, catalogue, area list, pro
 
 ### Leads
 
-`/admin/leads` uses `getBrokerLeadPage`, `getBrokerPropertyOptions`, exact status statistics and optional `getBrokerLeadById` deep-link lookup. `AdminLeadsClient` calls the guarded `loadBrokerLeadHistory` Server Action to search and filter the full history with a 350 ms debounce; it fetches 25 rows per page ordered by `created_at` descending and `id` descending. Search matches ID, name, phone, email, message, property ID, related property title/locality, and the linked customer's name, phone and email. A PostgREST empty embedded relation supports the related-property search under broker RLS. Status, source and property/general filters combine with search; exact matching and overall counts are obtained separately. Search text is limited to 100 characters and stays in client state and action requests rather than URL query parameters. The history changes are uncommitted at this checkpoint; the PostgREST relationship search and end-to-end pagination have not been verified against staging in this review. The requested notification lead is loaded independently of the current page. Detail, status, notes and activity remain available. Contact fields in the detail view prefer the current customer record while the enquiry message stays historical; a linked enquiry shows an **Existing customer** link to its customer page. Seeded demo leads are labeled and guarded actions reject modifications based on the authoritative `is_demo` row. `updateBrokerLeadStatus` conditionally updates the previous status; `addBrokerLeadNote` validates nonblank text. Both attempt activity insertion separately and revalidate `/admin/leads` and `/admin/dashboard`. Broker actions are **not atomic** with their activity insert: a saved change can return an activity warning.
+`/admin/leads` uses `getBrokerLeadPage`, `getBrokerPropertyOptions`, exact status statistics and optional `getBrokerLeadById` deep-link lookup. `AdminLeadsClient` calls the guarded `loadBrokerLeadHistory` Server Action to search and filter the full history with a 350 ms debounce; it fetches 25 rows per page ordered by `created_at` descending and `id` descending. Search matches ID, name, phone, email, message, property ID, related property title/locality, and the linked customer's name, phone and email. A PostgREST empty embedded relation supports the related-property search under broker RLS. Status, source and property/general filters combine with search; exact matching and overall counts are obtained separately. Search text is limited to 100 characters and stays in client state and action requests rather than URL query parameters. The requested notification lead is loaded independently of the current page. Contact fields prefer the current customer record while the enquiry message stays historical. Seeded demo leads are labeled and guarded actions reject modifications based on the authoritative `is_demo` row. For statuses other than conversion, `updateBrokerLeadStatus` conditionally updates the previous status; `addBrokerLeadNote` validates nonblank text. These two actions attempt activity insertion separately, so a saved change can return an activity warning. Conversion instead opens `RecordDealDialog` and calls guarded `recordClosedDealAction`; its database RPC writes the deal, lead, property and activity atomically, then the action revalidates admin and public paths.
 
 ```mermaid
 sequenceDiagram
@@ -385,7 +401,7 @@ sequenceDiagram
   participant A as Guarded lead action
   participant S as Request-bound client
   participant D as PostgreSQL RLS
-  B->>U: update status or add note
+  B->>U: update a non-converted status or add note
   U->>A: action request
   A->>A: requireBroker and validate
   A->>S: read lead and reject demo
@@ -425,6 +441,7 @@ No Jest, Vitest, Playwright or Cypress framework is configured. `.cjs` tests use
 | Prehydration render | `tests/contact-prehydration.test.cjs` | `node tests/contact-prehydration.test.cjs` |
 | Lead history | `tests/lead-history.test.cjs` | Mocked paging, ordering, counts, filters and authorization; verify PostgREST relationship search in staging |
 | Broker leads | `tests/lead-read.test.cjs`, `tests/lead-actions.test.cjs` | Run each with `node`; mocks and authorization |
+| Closed deals | `tests/deal-actions.test.cjs`, `tests/sql/ledger-conversion-security.sql` | Node validation/mocks and a disposable-database SQL security regression; concurrent conversion needs multiple connections |
 | Broker property | `tests/property-actions.test.cjs`, `tests/property-form-adapter.test.cjs`, `tests/property-brokerage.test.cjs` | Run each with `node` |
 | Property pages/list | `tests/property-pages.test.cjs`, `tests/property-list-refresh.test.cjs` | Run each with `node`; mocked rendering |
 | SQL runtime | `tests/sql/public-lead-rpc.sql` | psql script for disposable local/staging; manual atomicity procedure included |
@@ -433,7 +450,9 @@ Add action tests with mocked guarded clients and failure cases, then separately 
 
 ## 17. Database migration and seed management
 
-Apply the checked-in migrations in order: `20261107000000_initial_schema.sql` creates the schema and RLS; `20261109000000_public_lead_submission.sql` adds the RPC; `20261110000000_reject_blank_public_lead_property_id.sql` replaces it to reject blank references; `20261111000000_broker_notifications.sql` adds notifications and extends the RPC; `20261112000000_customer_centric_enquiries.sql` adds phone normalization, customers, the nullable lead link with backfill, the broker summary view, notification customer context and the customer-aware RPC. Do not rewrite migrations already applied elsewhere. `supabase/seed.sql` contains four areas, nine sample properties and seven demo leads; it is not a production import strategy. No historical notifications are backfilled, and the customer migration is not applied or verified by this review.
+On a fresh compatible database, apply the checked-in migrations in order: `20261107000000_initial_schema.sql` creates the schema and RLS; `20261109000000_public_lead_submission.sql` adds the RPC; `20261110000000_reject_blank_public_lead_property_id.sql` rejects blank references; `20261111000000_broker_notifications.sql` adds notifications; `20261112000000_customer_centric_enquiries.sql` adds customers, lead links and customer-aware queries; and `20261121000000_deals_ledger.sql` adds the ledger and guarded conversion. Do not rewrite migrations already applied elsewhere. `supabase/seed.sql` contains four areas, nine sample properties and seven demo leads; it is not a production import strategy. No historical notifications are backfilled.
+
+The current staging project had the application schema but an empty Supabase migration history when inspected. The ledger SQL was applied manually in its SQL editor, so it too is absent from that history. Do not blindly run `supabase db push` against this project: reconcile actual schema and migration history first. Its Free plan showed no scheduled backups or point-in-time recovery on 2026-11-29; establish and test an independent recovery path before subsequent migrations.
 
 No `supabase/config.toml` or Supabase CLI package is checked in. Establish CLI and local-stack availability separately. The older SQL tests include psql meta-commands and cannot be pasted unchanged into Dashboard SQL Editor. The customer-centric script uses SQL without psql meta-commands; review it and the target before execution. Rollback test inserts can still consume sequence values. Never run tests against production.
 
@@ -499,7 +518,7 @@ Calling the repository a modular monolith is an inference from its single Next a
 
 **Security:** the honeypot and one-minute duplicate guard are not comprehensive rate limiting; direct anonymous RPC calls bypass the website honeypot. There is no implemented CAPTCHA or trusted per-IP protection. Duplicate responses can reveal limited recent-submission information. Verify JavaScript-disabled form and streamed HTTP status behavior.
 
-**Operations:** deployment, migration state, backup/restore, monitoring, privacy notice, consent and retention are unverified. The customer migration, its backfill, RLS, summary view and RPC changes require disposable-database and staging verification. **Future enhancements:** image management, external alerts, scalable search, customer merge/export controls and broader browser/database automation need explicit design.
+**Operations:** production deployment, backup/restore, monitoring, privacy notice, consent and retention remain unverified. Staging ledger SQL was manually applied and its migration history needs reconciliation; staging backup recovery has not been established. The full customer backfill and broader customer workflows require independent verification. **Future enhancements:** payment history and corrections, image management, external alerts, scalable search, customer merge/export controls and broader browser/database automation need explicit design.
 
 Documentation maintenance: for changes to architecture, features, workflows, routes, schema, security, integrations, validation, setup, tests, deployment, or limitations, review and update README.md and both guides in the same task as appropriate.
 

@@ -26,6 +26,10 @@ interface LeadWriteRow {
 
 function databaseError(error: { code?: string } | null): LeadActionResult {
   switch (error?.code) {
+    case "P1003":
+      return { ok: false, kind: "conflict", message: "Record a deal to convert this enquiry." };
+    case "P1001":
+      return { ok: false, kind: "conflict", message: "This enquiry has a recorded deal and cannot be reopened." };
     case "23503":
       return {
         ok: false,
@@ -110,6 +114,10 @@ export async function updateBrokerLeadStatus(
   }
 
   const nextStatus = status as LeadStatus;
+
+  if (nextStatus === "converted") {
+    return { ok: false, kind: "validation", message: "Record the deal to convert this enquiry." };
+  }
 
   try {
     const supabase = await createSupabaseServerClient();

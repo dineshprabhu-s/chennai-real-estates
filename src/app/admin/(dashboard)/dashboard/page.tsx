@@ -31,6 +31,8 @@ import {
 } from "@/components/ui/table";
 import { requireBroker } from "@/lib/auth/broker";
 import { formatDate, formatPrice } from "@/lib/format";
+import { formatDealMoney } from "@/lib/deal-money";
+import { getBrokerDealStats, getRecentBrokerDeals } from "@/lib/supabase/queries/broker-deals";
 import {
   getBrokerLeadStats,
   getBrokerPropertyOptions,
@@ -86,12 +88,16 @@ export default async function AdminDashboardPage() {
     recentProperties,
     recentLeads,
     leadProperties,
+    dealStats,
+    recentDeals,
   ] = await Promise.all([
     getBrokerPropertyStats(),
     getBrokerLeadStats(),
     getRecentBrokerProperties(5),
     getRecentBrokerLeads(5),
     getBrokerPropertyOptions(),
+    getBrokerDealStats(),
+    getRecentBrokerDeals(),
   ]);
 
   const leadPropertyById = new Map(
@@ -116,6 +122,24 @@ export default async function AdminDashboardPage() {
       />
 
 
+
+      <section aria-labelledby="financial-stats-heading" className="mt-8">
+        <h2 id="financial-stats-heading" className="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase">Financial summary</h2>
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard label="Deals closed" value={dealStats.total_deals} description="Recorded closed deals." icon={Handshake} />
+          <StatCard label="Revenue this month" value={formatDealMoney(dealStats.month_received)} description="Received on deals closed this month; later receipts remain attributed to their closing month." icon={CalendarCheck} />
+          <StatCard label="Total brokerage received" value={formatDealMoney(dealStats.lifetime_received)} description="Cumulative brokerage received." icon={BadgeCheck} />
+          <StatCard label="Pending brokerage" value={formatDealMoney(dealStats.pending_brokerage)} description={`${dealStats.pending_deals} deals with a balance due.`} icon={Clock} />
+        </div>
+      </section>
+      <section aria-labelledby="recent-deals-heading" className="mt-8">
+        <Card className="gap-0 overflow-hidden">
+          <h2 id="recent-deals-heading" className="border-b border-border px-5 py-4 text-base font-semibold">Recent deals</h2>
+          <Table><TableHeader><TableRow><TableHead>Deal</TableHead><TableHead>Customer</TableHead><TableHead>Property</TableHead><TableHead>Closing date</TableHead><TableHead>Deal value</TableHead><TableHead>Brokerage received</TableHead><TableHead>Payment</TableHead></TableRow></TableHeader>
+            <TableBody>{recentDeals.length === 0 ? <TableRow><TableCell colSpan={7}>No deals recorded yet.</TableCell></TableRow> : recentDeals.map((deal) => <TableRow key={deal.id}><TableCell><Link href={`/admin/leads?lead=${encodeURIComponent(deal.leadId)}`}>{deal.id}</Link></TableCell><TableCell>{deal.customerName}</TableCell><TableCell>{deal.propertyTitle}</TableCell><TableCell>{deal.closingDate}</TableCell><TableCell>{formatDealMoney(deal.dealValue)}</TableCell><TableCell>{formatDealMoney(deal.brokerageReceived)}</TableCell><TableCell>{deal.paymentStatus}</TableCell></TableRow>)}</TableBody>
+          </Table>
+        </Card>
+      </section>
 
       <section aria-labelledby="property-stats-heading" className="mt-8">
         <h2
