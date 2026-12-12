@@ -29,7 +29,7 @@ The broker dashboard includes a closed-deal ledger and financial summary. Direct
 - Customer identity is matched by phone number only. Names and emails are never used to merge records, ambiguous numbers are not guessed at, and two customers are never merged automatically. A customer derived only from seeded demo enquiries is read-only.
 - Contact details in the site configuration are placeholders. WhatsApp links appear only when configured.
 - The enquiry honeypot and one-minute duplicate guard are not comprehensive abuse protection. The anonymous enquiry function is directly callable; production abuse controls still need a design and verification.
-- JavaScript-disabled enquiry behavior, deployment settings, monitoring, backups, privacy and retention procedures require verification. A streamed missing-detail page may show the not-found UI with HTTP 200.
+- JavaScript-disabled enquiry behavior, deployment settings, monitoring, backups, privacy and retention procedures require verification.
 - In-app notifications are shared between broker accounts; email, WhatsApp, SMS and push alerts are not implemented. No appointment booking is implemented. Confirm property details, prices and availability with the broker.
 - Brokerage payments are stored as one cumulative amount on each deal. The **Deals** workspace can update the cumulative received amount, receipt reference, notes, amounts and closing date; there is no receipt-by-receipt payment ledger. Monthly revenue is attributed to the closing month rather than individual receipt dates.
 - Staging contained no recorded migration history or built-in backups when checked on 2026-11-29. Reconcile its history and establish a verified recovery path before future migrations. Staging contains a clearly labelled ledger test deal that affects financial totals.
@@ -85,6 +85,8 @@ npm run typecheck
 npm run lint
 npm run build
 npm run start
+npm run test:e2e
+npm run test:e2e:ui
 ```
 
 `npm run start` serves an existing production build. Focused tests are run directly with Node; for example:
@@ -111,6 +113,23 @@ node tests/property-pages.test.cjs
 ```
 
 These harnesses include mocks and static checks; they do not replace browser or database integration testing. `tests/sql/public-lead-rpc.sql`, `tests/sql/broker-notifications.sql`, `tests/sql/customer-centric-enquiries.sql`, and `tests/sql/ledger-conversion-security.sql` are separate verification scripts for a disposable database. Review each script and target before running it; rolled-back inserts can still consume sequence values. Do not run test writes against production. The ledger SQL and concurrent conversions were tested locally with simulated Supabase roles; one partially paid conversion was also checked through the staging-backed browser. Broader customer and notification scenarios still require independent verification.
+
+### Browser end-to-end tests
+
+`npm run test:e2e` runs the Playwright suite in `tests/e2e` against the app; `npm run test:e2e:ui` opens the interactive runner. The suite starts its own dev server on `http://localhost:3100` with `NEXT_DIST_DIR=.next-e2e`, so it can run beside a normal `npm run dev` on port 3000.
+
+Configuration is read from `.env.test.local`, which is gitignored:
+
+```text
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+TEST_BROKER_EMAIL=
+TEST_BROKER_PASSWORD=
+```
+
+Point these at a nonproduction project and a broker account on it. Never run the writing specs against production. The setup project signs in once through the real login form and saves the session in `playwright/.auth/broker.json`; every admin spec reuses it. The public specs cover navigation, localities, area scoping, property details, static pages and the contact form on desktop Chromium and a mobile viewport. The admin specs cover authentication, a draft-to-published property lifecycle with an edit, and read-only smoke checks of the areas, enquiries, customers and deals views.
+
+Test-created properties are titled with an `E2E ` prefix and test enquiries use a dedicated phone number. Each spec deletes its own rows through a signed-in broker session (`@supabase/supabase-js`, no service-role key), and a global teardown sweeps anything a failed run left behind. Deals have no direct delete grant, so the suite reads them but never creates one. Missing area and property slugs return HTTP 404, and the suite asserts both that status and the not-found UI.
 
 ## Database and security
 

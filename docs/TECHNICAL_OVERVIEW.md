@@ -106,7 +106,7 @@ Public routes depend on anonymous queries and shared presentation; broker routes
 | `/admin/deals` | Broker deal ledger | `AdminDealsClient`, deal stats/page reads, guarded paging and update actions, optional `?deal=` deep link |
 | `/admin/areas` | Broker area management | `AdminAreasClient`, guarded area reads and actions |
 
-Pages are Server Components by default; forms, controls, dialogs and responsive menus use Client Components. Public and admin layouts provide separate shells; root/group `loading.tsx`, `error.tsx`, and root `not-found.tsx` provide boundaries. Public detail pages resolve slugs via anonymous queries and call `notFound()` for missing or unavailable records; database errors throw. Metadata uses public title/summary. A loading boundary can stream before `notFound()`, so the not-found UI can be returned with HTTP 200; verify actual HTTP behavior before relying on it for SEO. The dashboard layout obtains identity for its shell; it is not an independent authorization boundary. Protected pages, broker DAL functions and actions apply broker guards in addition to the proxy.
+Pages are Server Components by default; forms, controls, dialogs and responsive menus use Client Components. Public and admin layouts provide separate shells; group `loading.tsx`, `error.tsx`, and root `not-found.tsx` provide boundaries. Public detail pages resolve slugs via anonymous queries and call `notFound()` for missing or unavailable records; database errors throw. Metadata uses public title/summary. So that a missing record keeps its real HTTP 404 status, the public loading boundary sits only above routes with their own `loading.tsx` (home, area directory, how it works, contact) and not above `/areas/[slug]` or `/properties/[slug]`; the record is checked before any boundary streams. Card links instead carry in-place pending feedback: `LinkPendingIndicator` (`src/components/common/link-pending-indicator.tsx`) uses `useLinkStatus` inside each `<Link>` to swap its arrow or show a spinner in a fixed-size slot, so a click feels handled without a route-level boundary or layout shift. The dashboard layout obtains identity for its shell; it is not an independent authorization boundary. Protected pages, broker DAL functions and actions apply broker guards in addition to the proxy.
 
 ## 6. Core business domain and data model
 
@@ -317,7 +317,7 @@ When changing RLS or grants, use a forward migration and test each anonymous, no
 
 ### 10.1 Home
 
-`src/app/(public)/page.tsx` uses `connection()` and parallel featured (limit three), public area and public property queries. Featured ordering is by ID. `withPublicPropertyCounts` counts returned public rows, not all inventory; four curated area slugs appear first, new areas follow by slug.
+`src/app/(public)/(home)/page.tsx` uses `connection()` and parallel featured (limit three), public area and public property queries. Featured ordering is by ID. `withPublicPropertyCounts` counts returned public rows, not all inventory; four curated area slugs appear first, new areas follow by slug.
 
 ### 10.2 Area directory and area listings
 
@@ -435,7 +435,17 @@ Public queries have deterministic ordering but no application pagination and can
 
 ## 16. Testing architecture
 
-No Jest, Vitest, Playwright or Cypress framework is configured. `.cjs` tests use Node `assert`, VM, TypeScript transpilation, mocked clients/actions or static SQL inspection. These do not by themselves prove live database grants, cross-session locking, browser hydration or deployed configuration.
+Playwright is configured for browser end-to-end tests in `tests/e2e`. The `.cjs` tests use Node `assert`, VM, TypeScript transpilation, mocked clients/actions or static SQL inspection. Neither kind by itself proves live database grants, cross-session locking outside the tested paths, or deployed configuration.
+
+The Playwright suite is the browser layer: `playwright.config.ts` starts its own dev server on port 3100 with `NEXT_DIST_DIR=.next-e2e`, loads `.env.test.local` for a nonproduction Supabase target and a dedicated broker account, and runs a `setup` project that signs in once and saves storage state to `playwright/.auth/broker.json`. Desktop Chromium runs every spec; a Pixel 7 viewport reruns the public read-only specs. Traces, screenshots and video are retained on failure. Specs use role, label and text locators, web-first assertions and no fixed waits.
+
+| Suite | Test files | Coverage |
+|---|---|---|
+| Public browser | `tests/e2e/public/*.spec.ts` | Header navigation, `/areas` listing and PIN search, area scoping across two created properties, property cards and detail pages, static pages, contact-form validation and submission |
+| Admin browser | `tests/e2e/admin/*.spec.ts` | Signed-out redirects, wrong and valid login, saved session reuse, draft-to-published property lifecycle with edit, read-only areas/enquiries/customers/deals views, sidebar order |
+| Support | `tests/e2e/support/*.ts`, `tests/e2e/setup/auth.setup.ts` | Env loading, unique `E2E ` test data, broker-signed setup/cleanup client, row deletion and leftover sweep |
+
+Run `npm run test:e2e` (or `npm run test:e2e:ui`). Test rows are deleted by each spec through a broker session with no service-role key; deals have no delete grant and stay read-only. Missing area and property slugs are asserted to answer with HTTP 404 as well as the not-found UI.
 
 | Area | Test files | Command / coverage |
 |---|---|---|
@@ -484,9 +494,12 @@ npm run typecheck
 npm run lint
 npm run build
 npm run start
+npm run test:e2e
 node tests/public-lead-action.test.cjs
 node tests/public-lead-rpc.test.cjs
 ```
+
+The Playwright suite needs `.env.test.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `TEST_BROKER_EMAIL` and `TEST_BROKER_PASSWORD`. It manages its own server and test data; see §16.
 
 Run other tests individually as listed in §16. `npm run start` serves an existing build. Google font fetching may require build-time network access.
 

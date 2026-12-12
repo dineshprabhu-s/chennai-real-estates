@@ -1,6 +1,7 @@
 import { ArrowUpRight, MapPin } from "lucide-react";
 import Link from "next/link";
 
+import { LinkPendingIndicator } from "@/components/common/link-pending-indicator";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -70,7 +71,9 @@ export function AreaCard({
           <span className="text-sm font-medium text-primary">
             Explore {area.name}
           </span>
-          <ArrowUpRight aria-hidden="true" className="size-4 text-primary" />
+          <LinkPendingIndicator className="text-primary">
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </LinkPendingIndicator>
         </div>
       </Card>
     </Link>

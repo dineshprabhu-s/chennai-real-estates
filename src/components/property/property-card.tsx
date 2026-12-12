@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { LinkPendingIndicator } from "@/components/common/link-pending-indicator";
 import { PropertyIllustration } from "@/components/property/property-illustration";
 import { PropertyStatusBadge } from "@/components/property/property-status-badge";
 import { WhatsAppEnquiryButton } from "@/components/property/whatsapp-enquiry-button";
@@ -46,6 +47,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
             className="size-full"
             label="Illustration"
           />
+          <LinkPendingIndicator className="pointer-events-none absolute inset-0 z-10 m-auto size-8 text-primary" />
         </Link>
 
         <div className="pointer-events-none absolute inset-x-4 top-4 flex items-start justify-between gap-2">
@@ -78,9 +80,12 @@ export function PropertyCard({ property }: PropertyCardProps) {
             href={`/properties/${property.slug}`}
             className="rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
           >
-            <h3 className="line-clamp-2 text-base leading-snug font-semibold text-foreground transition-colors group-hover:text-primary">
-              {property.title}
-            </h3>
+            <span className="flex items-start justify-between gap-2">
+              <h3 className="line-clamp-2 text-base leading-snug font-semibold text-foreground transition-colors group-hover:text-primary">
+                {property.title}
+              </h3>
+              <LinkPendingIndicator className="mt-0.5 text-primary" />
+            </span>
           </Link>
           <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
             {property.summary}
@@ -153,7 +158,9 @@ export function PropertyCard({ property }: PropertyCardProps) {
               className="inline-flex h-8 items-center gap-1.5 rounded-md px-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               View details
-              <ArrowRight aria-hidden="true" className="size-4" />
+              <LinkPendingIndicator className="text-primary">
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </LinkPendingIndicator>
             </Link>
             <WhatsAppEnquiryButton
               property={property}
