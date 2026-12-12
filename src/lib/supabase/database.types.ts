@@ -12,7 +12,7 @@ export interface BrokerDealRow {
   id: string; lead_id: string; customer_id: string | null; property_id: string;
   deal_value: DatabaseNumeric; brokerage_due: DatabaseNumeric;
   brokerage_received: DatabaseNumeric; payment_status: import("@/types/deal").DealPaymentStatus;
-  closing_date: string;
+  closing_date: string; receipt_number: string | null; notes: string | null;
   customers: { name: string } | null;
   properties: { title: string } | null;
 }

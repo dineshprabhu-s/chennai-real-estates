@@ -1,6 +1,7 @@
 import {
   Building2,
   ContactRound,
+  Handshake,
   LayoutDashboard,
   MapPin,
   PlusCircle,
@@ -38,5 +39,6 @@ export const adminNavigation: AdminNavigationItem[] = [
   },
   { label: "Leads / Enquiries", href: "/admin/leads", icon: Users },
   { label: "Customers", href: "/admin/customers", icon: ContactRound },
+  { label: "Deals", href: "/admin/deals", icon: Handshake },
   { label: "Areas", href: "/admin/areas", icon: MapPin },
 ];

@@ -20,7 +20,7 @@ The broker dashboard includes a closed-deal ledger and financial summary. Direct
 - Broker login and admin pages use Supabase Auth, verified broker claims and row-level security. Broker property create, edit and availability updates, and lead status updates and notes, are connected to Supabase. The inbox searches and filters lead history in database-backed pages of 25, with exact matching and overall counts.
 - A broker-only Customers workspace lists customers with server-side search, sorting and 25-row pages, shows repeat-enquiry and activity metrics, and opens a customer's complete enquiry history. Customer name, phone and email can be edited; a phone number already owned by another customer is rejected instead of merging histories. Customers derived only from seeded demo enquiries are read-only.
 - The admin dashboard shows database property counts and recent listings. Brokers can add, edit and activate or deactivate areas. Demo enquiries remain labeled and read-only through the application.
-- Recording a deal during lead conversion saves the sale or rental outcome, brokerage due and received, and a closing activity atomically. The dashboard displays financial totals and recent deals.
+- Recording a deal during lead conversion saves the sale or rental outcome, brokerage due and received, and a closing activity atomically. Amounts accept comma/₹ formatting, are validated with field-level errors shared by the dialog and server action, and the dialog shows the listing's brokerage terms. A dedicated **Deals** workspace lists, searches and filters the ledger and updates later cumulative receipts, closing dates, receipt references and notes. The dashboard displays financial totals and recent deals.
 
 ## Current limitations
 
@@ -31,7 +31,7 @@ The broker dashboard includes a closed-deal ledger and financial summary. Direct
 - The enquiry honeypot and one-minute duplicate guard are not comprehensive abuse protection. The anonymous enquiry function is directly callable; production abuse controls still need a design and verification.
 - JavaScript-disabled enquiry behavior, deployment settings, monitoring, backups, privacy and retention procedures require verification. A streamed missing-detail page may show the not-found UI with HTTP 200.
 - In-app notifications are shared between broker accounts; email, WhatsApp, SMS and push alerts are not implemented. No appointment booking is implemented. Confirm property details, prices and availability with the broker.
-- Brokerage payments are stored as one cumulative amount on each deal. There is no later-payment editing screen, payment history, or deal correction workflow; monthly revenue is attributed to the closing month rather than individual receipt dates.
+- Brokerage payments are stored as one cumulative amount on each deal. The **Deals** workspace can update the cumulative received amount, receipt reference, notes, amounts and closing date; there is no receipt-by-receipt payment ledger. Monthly revenue is attributed to the closing month rather than individual receipt dates.
 - Staging contained no recorded migration history or built-in backups when checked on 2026-11-29. Reconcile its history and establish a verified recovery path before future migrations. Staging contains a clearly labelled ledger test deal that affects financial totals.
 
 ## Technology

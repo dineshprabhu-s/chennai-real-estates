@@ -7,6 +7,8 @@ import {
   verificationStatusLabels,
 } from "@/modules/properties/constants";
 import { leadStatusLabels } from "@/modules/leads/constants";
+import { dealPaymentStatusLabels } from "@/modules/deals/constants";
+import type { DealPaymentStatus } from "@/types/deal";
 import type { LeadStatus } from "@/types/lead";
 import type {
   ApprovalStatus,
@@ -53,6 +55,23 @@ export function LeadStatusBadge({ status }: { status: LeadStatus }) {
   return (
     <Badge variant={leadStatusVariants[status]}>
       {leadStatusLabels[status]}
+    </Badge>
+  );
+}
+
+const dealPaymentVariants: Record<
+  DealPaymentStatus,
+  ComponentProps<typeof Badge>["variant"]
+> = {
+  paid: "success",
+  "partially-paid": "warning",
+  pending: "outline",
+};
+
+export function DealPaymentBadge({ status }: { status: DealPaymentStatus }) {
+  return (
+    <Badge variant={dealPaymentVariants[status]}>
+      {dealPaymentStatusLabels[status]}
     </Badge>
   );
 }
