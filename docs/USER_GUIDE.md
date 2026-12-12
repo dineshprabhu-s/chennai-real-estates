@@ -129,7 +129,7 @@ The website collects the enquiry; the broker and customer arrange any visit sepa
 
 ### 9. The broker dashboard
 
-The admin area is for authorized broker accounts. It is separate from the public website and provides property and enquiry management. Its navigation includes **Dashboard**, **Properties**, **Add Property**, **Leads / Enquiries**, **Customers**, **Deals** and **Areas**.
+The admin area is for authorized broker accounts. It is separate from the public website and provides property and enquiry management. Its navigation includes **Dashboard**, **Add Property**, **Properties**, **Enquiries**, **Customers**, **Deals** and **Areas**.
 
 The dashboard shows saved property records and enquiry information. Its financial summary shows the number of deals, cumulative brokerage received and the balance due; **Recent deals** lists the associated enquiry, customer, property, closing date, deal value, received amount and payment status. “Revenue this month” counts brokerage received on deals closed in the current Indian calendar month, even if a later receipt is recorded against that deal; it is not a dated payment ledger.
 
@@ -252,7 +252,7 @@ To change one, choose the status in **Properties** and confirm the dialog. Selec
 
 ### 15. Managing enquiries
 
-1. Open **Leads / Enquiries**.
+1. Open **Enquiries**.
 2. Look for **New** enquiries, or use the search box and **Status**, **Source** and property filters. Search accepts a customer name, phone, email, lead ID, message, property ID, property title or locality. It also matches the current customer record's name, phone and email.
 3. Choose the view control on a row to open its details. On smaller screens, use the card's view control.
 4. Select **Clear filters** if you cannot find an expected record.
@@ -278,7 +278,7 @@ To update a non-demo enquiry, open it and select a value under **Lead status**. 
 
 Open **Customers** to see one broker-side record per normalized phone number. The list shows the customer name, phone, email, number of enquiries, active enquiries and the latest enquiry and activity. Enter a name, phone number, email or customer ID in the search box, choose a sort order such as **Latest enquiry**, **Latest activity**, **Newest customer** or **Name**, and use **Previous** and **Next** to move through pages of up to 25 matching customers. The screen reports the matching and total customer counts. Use **Clear filters** to return to the default view, or **Retry** if loading fails.
 
-Select **Open** (or **Open customer** on a smaller screen) to see a customer's current contact details and complete enquiry history. Enquiries are listed newest first. Each one keeps its own enquiry ID, status, source, date, interested property, original message, internal notes and activity history. **Open enquiry** opens that individual enquiry in the existing **Leads / Enquiries** workspace, where its status and notes are managed; **Open all enquiries** opens the full enquiry list.
+Select **Open** (or **Open customer** on a smaller screen) to see a customer's current contact details and complete enquiry history. Enquiries are listed newest first. Each one keeps its own enquiry ID, status, source, date, interested property, original message, internal notes and activity history. **Open enquiry** opens that individual enquiry in the existing **Enquiries** workspace, where its status and notes are managed; **Open all enquiries** opens the full enquiry list.
 
 To correct a customer's name, phone or email, change the fields under **Customer details** and select **Save customer**. The phone number is how future enquiries are matched to this customer, so enter the number the customer actually uses. If the number already belongs to another customer, the save is rejected rather than combining the two histories. Changing a phone number never merges enquiries, rewrites an original message or changes any enquiry's status. A customer created only from seeded demo enquiries is read-only; a customer with any real enquiry can be edited. If the save message says the details were saved but some pages could not be refreshed, refresh before assuming a display is current.
 
@@ -297,7 +297,7 @@ Notes are visible in the broker workspace, not public property pages. The curren
 This is a suggested working routine, not an automatic workflow:
 
 1. Sign in and review the dashboard and recent property records.
-2. Open **Leads / Enquiries** and check New enquiries, ignoring labeled demo records. Open **Customers** when you need every enquiry from the same phone number in one place.
+2. Open **Enquiries** and check New enquiries, ignoring labeled demo records. Open **Customers** when you need every enquiry from the same phone number in one place.
 3. Contact each customer using the information provided.
 4. Update the lead status and add a concise internal note after the conversation.
 5. Arrange any property visit directly, then record **Visit scheduled** when appropriate.
@@ -306,7 +306,7 @@ This is a suggested working routine, not an automatic workflow:
 
 ```mermaid
 flowchart TD
-  A[Open Leads / Enquiries] --> B[Review a non-demo enquiry]
+  A[Open Enquiries] --> B[Review a non-demo enquiry]
   B --> C[Contact customer outside the website]
   C --> D[Update lead status]
   D --> E[Add an internal note]

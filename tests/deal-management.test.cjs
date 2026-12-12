@@ -141,6 +141,16 @@ const validUpdate = {
   const nav = fs.readFileSync(path.join(root, 'src/config/admin-navigation.ts'), 'utf8');
   assert.match(nav, /href: "\/admin\/deals"/);
 
+  // Sidebar order and labels are part of the broker workflow.
+  const navOrder = ['/admin/dashboard', '/admin/properties/new', '/admin/properties', '/admin/leads', '/admin/customers', '/admin/deals', '/admin/areas'];
+  const navPositions = navOrder.map((href) => {
+    const position = nav.indexOf(`href: "${href}"`);
+    assert.notEqual(position, -1, `navigation is missing ${href}`);
+    return position;
+  });
+  assert.deepEqual(navPositions, [...navPositions].sort((a, b) => a - b), 'navigation order changed');
+  assert.match(nav, /label: "Enquiries", href: "\/admin\/leads"/);
+
   const pageSource = fs.readFileSync(path.join(root, 'src/app/admin/(dashboard)/deals/page.tsx'), 'utf8');
   assert.match(pageSource, /getBrokerDealPage/);
   assert.match(pageSource, /AdminDealsClient/);

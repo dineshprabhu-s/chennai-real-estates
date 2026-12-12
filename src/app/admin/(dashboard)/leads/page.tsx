@@ -68,7 +68,7 @@ export default async function AdminLeadsPage({
   return (
     <div>
       <AdminPageHeader
-        breadcrumbs={[{ label: "Leads / Enquiries" }]}
+        breadcrumbs={[{ label: "Enquiries" }]}
         eyebrow="Leads"
         title="Customer enquiries"
         description="A single inbox for website, WhatsApp, and phone enquiries. Seeded demo records are labelled individually so they are never mistaken for real customers."
