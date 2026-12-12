@@ -144,24 +144,6 @@ export function PropertyFiltersForm({
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="filter-bedrooms" className={labelClass}>
-            Bedrooms
-          </label>
-          <NativeSelect
-            id="filter-bedrooms"
-            name="bedrooms"
-            defaultValue={filters.bedrooms?.toString() ?? ""}
-            className="h-10 bg-background"
-          >
-            <option value="">Any bedrooms</option>
-            <option value="1">1 bedroom</option>
-            <option value="2">2 bedrooms</option>
-            <option value="3">3 bedrooms</option>
-            <option value="4">4+ bedrooms</option>
-          </NativeSelect>
-        </div>
-
-        <div className="space-y-2">
           <label htmlFor="filter-facing" className={labelClass}>
             Facing
           </label>

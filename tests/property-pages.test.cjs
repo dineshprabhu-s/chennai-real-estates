@@ -51,7 +51,7 @@ async function main() {
   const list = load('src/app/admin/(dashboard)/properties/page.tsx');
   const create = load('src/app/admin/(dashboard)/properties/new/page.tsx');
   const edit = load('src/app/admin/(dashboard)/properties/[id]/edit/page.tsx');
-  const statuses = ['draft', 'available', 'under-offer', 'sold', 'unavailable', 'expired'];
+  const statuses = ['draft', 'available', 'under-offer', 'sold', 'unavailable'];
   records = statuses.map((status, index) => ({ id: String(index), status, areaSlug: 'old', description: ['private'], publicDescription: ['public'], address: 'private address', whatsappReference: 'private reference', availabilityNote: 'hidden' }));
   const listProps = find(await list(), List).props;
   assert.deepEqual(Array.from(listProps.initialProperties, p => p.status), statuses);

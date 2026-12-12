@@ -23,7 +23,6 @@ const propertyStatusVariants: Record<
   sold: "secondary",
   draft: "outline",
   unavailable: "destructive",
-  expired: "outline",
 };
 
 export function AdminPropertyStatusBadge({

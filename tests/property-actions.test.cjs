@@ -41,7 +41,7 @@ async function main(){
  reset();writeError={code:'23505',message:'PRIVATE SQL SECRET'};r=await actions.updateBrokerProperty('MAD-0007',{slug:'collision'},'publish');assert.equal(r.kind,'conflict');assert(!JSON.stringify(r).includes('SECRET'));assert.equal(revalidated().length,0);
  reset();noUpdate=true;r=await actions.updateBrokerProperty('MAD-0007',{title:'Changed title'},'publish');assert.equal(r.kind,'not-found');assert.equal(revalidated().length,0);
  reset();failures=true;r=await actions.updateBrokerProperty('MAD-0007',{title:'Changed title'},'publish');assert.equal(r.ok,true);assert(r.warning);assert(!JSON.stringify(r).includes('private cache failure'));
- for(const [from,to] of [['draft','available'],['available','draft'],['available','under-offer'],['under-offer','available'],['available','sold'],['available','unavailable'],['available','expired']]){
+ for(const [from,to] of [['draft','available'],['available','draft'],['available','under-offer'],['under-offer','available'],['available','sold'],['available','unavailable']]){
   reset();existing={...base,status:from,approval_status:'unapproved'};r=await actions.updateBrokerPropertyStatus('MAD-0007',to);assert.equal(r.ok,true);assert.equal(record.status,to);assert.deepEqual(Object.keys(record),['status']);assert.equal(existing.approval_status,'unapproved');for(const p of ['/admin/properties','/','/properties','/properties/old-slug','/areas','/areas/madipakkam'])assert(revalidated().includes(p),p);assert(!JSON.stringify(r).includes('private'));
  }
  reset();r=await actions.updateBrokerPropertyStatus('MAD-0007','invalid');assert.equal(r.kind,'validation');assert.equal(writes().length,0);assert(!calls.some(c=>c[0]==='client'));

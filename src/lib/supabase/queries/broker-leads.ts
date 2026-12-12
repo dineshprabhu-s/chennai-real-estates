@@ -319,7 +319,7 @@ export async function getRecentBrokerLeads(limit = 5): Promise<BrokerLead[]> {
 
 /**
  * Property options use broker-side reads so leads keep resolving against
- * sold, draft, unavailable, and expired properties. Only display fields leave
+ * sold, draft, and unavailable properties. Only display fields leave
  * this function; private property columns are never selected.
  */
 export async function getBrokerPropertyOptions(): Promise<

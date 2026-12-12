@@ -359,11 +359,11 @@ async function main() {
     { id: 'MAD-0002', title: 'Sold flat', locality: 'Madipakkam', status: 'sold', address: 'private', whatsapp_reference: 'private' },
     { id: 'MAD-0003', title: 'Draft flat', locality: 'Keelkattalai', status: 'draft' },
     { id: 'MAD-0004', title: 'Unavailable flat', locality: 'Pallikaranai', status: 'unavailable' },
-    { id: 'MAD-0005', title: 'Expired flat', locality: 'Velachery', status: 'expired' },
+    { id: 'MAD-0005', title: 'Under-offer flat', locality: 'Velachery', status: 'under-offer' },
   ];
   const options = await queries.getBrokerPropertyOptions();
   assert.deepEqual(Array.from(options, (row) => row.id), ['MAD-0001', 'MAD-0002', 'MAD-0003', 'MAD-0004', 'MAD-0005']);
-  assert.deepEqual(Array.from(options, (row) => row.status), ['available', 'sold', 'draft', 'unavailable', 'expired']);
+  assert.deepEqual(Array.from(options, (row) => row.status), ['available', 'sold', 'draft', 'unavailable', 'under-offer']);
   for (const option of options) {
     assert.deepEqual(Object.keys(option).sort(), ['id', 'locality', 'status', 'title']);
     assert(!Object.hasOwn(option, 'address'));

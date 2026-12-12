@@ -18,8 +18,7 @@ export type PropertyStatus =
   | "under-offer"
   | "sold"
   | "draft"
-  | "unavailable"
-  | "expired";
+  | "unavailable";
 
 export type Facing =
   | "north"

@@ -13,7 +13,6 @@ const statusVariants: Record<
   sold: "secondary",
   draft: "outline",
   unavailable: "destructive",
-  expired: "outline",
 };
 
 interface PropertyStatusBadgeProps {

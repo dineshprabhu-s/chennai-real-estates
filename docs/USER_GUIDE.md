@@ -32,7 +32,6 @@ The home page has a **Featured properties** section and **Popular localities**. 
 | **Transaction** | Choose sale, rent or lease. |
 | **Property category** | Choose apartment, independent house, villa or plot. |
 | **Property type** | Choose a layout such as 1 RK or 2 BHK. |
-| **Bedrooms** | Choose the number of bedrooms; **4+ bedrooms** includes four or more. |
 | **Facing** | Choose a listed direction. Confirm what the direction refers to with the broker. |
 | **Minimum price (₹)** / **Maximum price (₹)** | Set a price range. The amount is the listed sale price, monthly rent or lease amount, depending on the transaction. |
 
@@ -242,7 +241,6 @@ Fields that are not presented for editing are preserved. Private and public desc
 | **Under negotiation** | A discussion or offer is in progress. | Still visible; the public label is **Under offer**, and enquiries are accepted. |
 | **Closed** | The listing has been marked sold/closed. | Hidden; public enquiries are rejected. |
 | **Unavailable** | Temporarily or otherwise not offered. | Hidden; public enquiries are rejected. |
-| **Expired** | Listing is no longer current. | Hidden; public enquiries are rejected. |
 
 To change one, choose the status in **Properties** and confirm the dialog. Selecting **Cancel** leaves the prior status. A scheduled customer visit does not automatically change property availability, and a status change does not change legal approval.
 

@@ -40,7 +40,6 @@ export const propertyStatusLabels: Record<PropertyStatus, string> = {
   sold: "Sold",
   draft: "Draft",
   unavailable: "Unavailable",
-  expired: "Expired",
 };
 
 /** Broker-facing wording. Underlying status values stay consistent. */
@@ -50,7 +49,6 @@ export const adminPropertyStatusLabels: Record<PropertyStatus, string> = {
   sold: "Closed",
   draft: "Draft",
   unavailable: "Unavailable",
-  expired: "Expired",
 };
 
 export const facingLabels: Record<Facing, string> = {
@@ -171,7 +169,6 @@ export const propertyStatusOptions: ReadonlyArray<{
   { value: "under-offer", label: adminPropertyStatusLabels["under-offer"] },
   { value: "sold", label: adminPropertyStatusLabels.sold },
   { value: "unavailable", label: adminPropertyStatusLabels.unavailable },
-  { value: "expired", label: adminPropertyStatusLabels.expired },
 ];
 
 /** Contextual price label for cards and detail pages. */

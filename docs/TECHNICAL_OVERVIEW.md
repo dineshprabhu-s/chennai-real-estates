@@ -231,7 +231,7 @@ The ledger migration creates `public.deals` with a generated `DEAL-` ID that con
 | `property_type` | `apartment`, `independent-house`, `villa`, `plot` |
 | `property_configuration` | `1-rk`, `1-bhk`, `2-bhk`, `3-bhk`, `4-bhk` |
 | `listing_type` | `sale`, `rent`, `lease` |
-| `property_status` | `available`, `under-offer`, `sold`, `draft`, `unavailable`, `expired` |
+| `property_status` | `available`, `under-offer`, `sold`, `draft`, `unavailable` |
 | `facing` | `north`, `south`, `east`, `west`, `north-east`, `north-west`, `south-east`, `south-west` |
 | `furnishing_status` | `unfurnished`, `semi-furnished`, `furnished` |
 | `approval_status` | `approved`, `unapproved`, `not-applicable` |
@@ -322,7 +322,7 @@ When changing RLS or grants, use a forward migration and test each anonymous, no
 
 `/areas` lists every active area from `getPublicAreas`, ordered by the curated slugs and then by slug, with public property counts from `withPublicPropertyCounts`. It also supports a locality/pincode search. Areas with zero public listings remain visible and use the area page's empty state.
 
-`/areas/[slug]` resolves the active area and fetches its public properties with `getPublicPropertiesByArea`. It parses URL parameters using `parsePropertyFilters`, clears any stray `areaSlug`, then filters with `filterProperties`. Filters cover keyword, transaction, category, configuration, bedrooms, price and facing. Search uses public ID/title/summary/locality/area/landmark. There is no server-side pagination, sorting or full-text search; backend response limits may truncate large catalogues. `PropertyCard` links to the property slug and `PropertyGrid` renders filtered and empty states. `/properties` is a permanent redirect to `/areas`, while `/properties/[slug]` remains the canonical detail URL.
+`/areas/[slug]` resolves the active area and fetches its public properties with `getPublicPropertiesByArea`. It parses URL parameters using `parsePropertyFilters`, clears any stray `areaSlug`, then filters with `filterProperties`. Filters cover keyword, transaction, category, configuration, price and facing. Search uses public ID/title/summary/locality/area/landmark. There is no server-side pagination, sorting or full-text search; backend response limits may truncate large catalogues. `PropertyCard` links to the property slug and `PropertyGrid` renders filtered and empty states. `/properties` is a permanent redirect to `/areas`, while `/properties/[slug]` remains the canonical detail URL.
 
 ### 10.3 Property detail
 
@@ -375,7 +375,7 @@ The server-rendered form specifies fixed `POST /contact`, disables its button un
 
 ### Properties
 
-`getBrokerProperties`, `getBrokerPropertyById`, and `getBrokerAreas` use the request-bound client and guards. Broker area options include inactive areas to retain existing relations. List filters and search use current server props. Create/edit uses `adaptPropertyForm`, `validateBrokerPropertyInput`, and `mapBrokerPropertyCreate`/`mapBrokerPropertyUpdate`; a slug is generated and checked, while PostgreSQL generates the property ID. Partial updates preserve hidden fields, ID, slug, independent descriptions and unchanged free-form brokerage. `publish` sets `available`, `draft` sets `draft`, and `preserve` retains status. `updateBrokerPropertyStatus` supports all six statuses with confirmation for nonpublic targets; it does not alter approval.
+`getBrokerProperties`, `getBrokerPropertyById`, and `getBrokerAreas` use the request-bound client and guards. Broker area options include inactive areas to retain existing relations. List filters and search use current server props. Create/edit uses `adaptPropertyForm`, `validateBrokerPropertyInput`, and `mapBrokerPropertyCreate`/`mapBrokerPropertyUpdate`; a slug is generated and checked, while PostgreSQL generates the property ID. Partial updates preserve hidden fields, ID, slug, independent descriptions and unchanged free-form brokerage. `publish` sets `available`, `draft` sets `draft`, and `preserve` retains status. `updateBrokerPropertyStatus` supports all five statuses with confirmation for nonpublic targets; it does not alter approval.
 
 Property actions revalidate the admin list/edit, home, catalogue, area list, property/area details and previous slug/area where applicable. Post-write invalidation failure returns a warning. Image selections are previews only.
 
@@ -453,7 +453,7 @@ Add action tests with mocked guarded clients and failure cases, then separately 
 
 ## 17. Database migration and seed management
 
-On a fresh compatible database, apply the checked-in migrations in order: `20261107000000_initial_schema.sql` creates the schema and RLS; `20261109000000_public_lead_submission.sql` adds the RPC; `20261110000000_reject_blank_public_lead_property_id.sql` rejects blank references; `20261111000000_broker_notifications.sql` adds notifications; `20261112000000_customer_centric_enquiries.sql` adds customers, lead links and customer-aware queries; and `20261121000000_deals_ledger.sql` adds the ledger and guarded conversion. Do not rewrite migrations already applied elsewhere. `supabase/seed.sql` contains four areas, nine sample properties and seven demo leads; it is not a production import strategy. No historical notifications are backfilled.
+On a fresh compatible database, apply the checked-in migrations in order: `20261107000000_initial_schema.sql` creates the schema and RLS; `20261109000000_public_lead_submission.sql` adds the RPC; `20261110000000_reject_blank_public_lead_property_id.sql` rejects blank references; `20261111000000_broker_notifications.sql` adds notifications; `20261112000000_customer_centric_enquiries.sql` adds customers, lead links and customer-aware queries; and `20261121000000_deals_ledger.sql` adds the ledger and guarded conversion; `20261212000000_remove_expired_property_status.sql` removes the redundant `expired` status and maps any existing rows to `unavailable`. Do not rewrite migrations already applied elsewhere. `supabase/seed.sql` contains four areas, nine sample properties and seven demo leads; it is not a production import strategy. No historical notifications are backfilled.
 
 The current staging project had the application schema but an empty Supabase migration history when inspected. The ledger SQL was applied manually in its SQL editor, so it too is absent from that history. Do not blindly run `supabase db push` against this project: reconcile actual schema and migration history first. Its Free plan showed no scheduled backups or point-in-time recovery on 2026-11-29; establish and test an independent recovery path before subsequent migrations.
 

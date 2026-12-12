@@ -23,7 +23,6 @@ export interface PropertyFilters {
   areaSlug: string | null;
   type: PropertyType | null;
   configuration: PropertyConfiguration | null;
-  bedrooms: number | null;
   minPrice: number | null;
   maxPrice: number | null;
   facing: Facing | null;
@@ -35,7 +34,6 @@ export const emptyPropertyFilters: PropertyFilters = {
   areaSlug: null,
   type: null,
   configuration: null,
-  bedrooms: null,
   minPrice: null,
   maxPrice: null,
   facing: null,
@@ -68,18 +66,6 @@ function parsePrice(value: string | undefined): number | null {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-function parseBedrooms(value: string | undefined): number | null {
-  if (!value) {
-    return null;
-  }
-
-  const parsed = Number(value);
-
-  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 4
-    ? parsed
-    : null;
-}
-
 export function parsePropertyFilters(
   searchParams: PropertySearchParams,
 ): PropertyFilters {
@@ -95,7 +81,6 @@ export function parsePropertyFilters(
       firstValue(searchParams.configuration),
       propertyConfigurationOptions,
     ),
-    bedrooms: parseBedrooms(firstValue(searchParams.bedrooms)),
     minPrice: parsePrice(firstValue(searchParams.minPrice)),
     maxPrice: parsePrice(firstValue(searchParams.maxPrice)),
     facing: parseOption(firstValue(searchParams.facing), facingOptions),
@@ -130,21 +115,6 @@ export function filterProperties(
 
     if (filters.facing && property.facing !== filters.facing) {
       return false;
-    }
-
-    if (filters.bedrooms !== null) {
-      if (property.bedrooms === null) {
-        return false;
-      }
-
-      const bedroomsMatch =
-        filters.bedrooms === 4
-          ? property.bedrooms >= 4
-          : property.bedrooms === filters.bedrooms;
-
-      if (!bedroomsMatch) {
-        return false;
-      }
     }
 
     if (filters.minPrice !== null && property.price < filters.minPrice) {
@@ -187,7 +157,6 @@ export function countActivePropertyFilters(filters: PropertyFilters): number {
     filters.areaSlug,
     filters.type,
     filters.configuration,
-    filters.bedrooms,
     filters.minPrice,
     filters.maxPrice,
     filters.facing,
