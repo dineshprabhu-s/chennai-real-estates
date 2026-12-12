@@ -49,6 +49,9 @@ export function NotificationBell() {
       const result = await markBrokerNotificationRead(id);
       if (!result.ok) { setError(result.message); return; }
       saved = true;
+      setSnapshot((current) => current && current.items.some((item) => item.id === id)
+        ? { items: current.items.filter((item) => item.id !== id), unreadCount: Math.max(0, current.unreadCount - 1) }
+        : current);
       if (leadId) { setOpen(false); router.push(`/admin/leads?lead=${encodeURIComponent(leadId)}`); }
     } catch { setError("Could not mark the notification as read."); }
     finally { busy.current = false; setPending(false); if (saved) void refresh(); }
@@ -56,9 +59,15 @@ export function NotificationBell() {
   async function markAll() {
     if (busy.current) { setError("Please wait for notifications to finish loading."); return; }
     busy.current = true; setPending(true); setError(null);
-    try { const result = await markAllBrokerNotificationsRead(); if (!result.ok) setError(result.message); }
+    let saved = false;
+    try {
+      const result = await markAllBrokerNotificationsRead();
+      if (!result.ok) { setError(result.message); return; }
+      saved = true;
+      setSnapshot((current) => current ? { items: [], unreadCount: 0 } : current);
+    }
     catch { setError("Could not mark notifications as read."); }
-    finally { busy.current = false; setPending(false); const result = await loadBrokerNotifications().catch(() => null); if (result?.ok) setSnapshot(result.snapshot); else { setSnapshot(null); setError("Notifications could not be loaded."); } }
+    finally { busy.current = false; setPending(false); if (saved) void refresh(); }
   }
   const count = snapshot?.unreadCount;
   return <>
@@ -69,7 +78,7 @@ export function NotificationBell() {
       {count ? <span className="absolute -top-2 -right-2 rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{count > 9 ? "9+" : count}</span> : null}
       {error ? <span className="absolute -top-1 -right-1 size-2 rounded-full bg-destructive" aria-hidden="true" /> : null}
     </button>
-    <AdminModal open={open} onClose={() => setOpen(false)} title="Notifications" description="New enquiries appear here. Notifications are shared by broker accounts." variant="drawer">
+    <AdminModal open={open} onClose={() => setOpen(false)} title="Notifications" description="Unread enquiries appear here. Notifications are shared by broker accounts." variant="drawer">
       {error ? <p role="alert" className="mb-4 text-sm text-destructive">{error} <button className="underline" type="button" onClick={() => void refresh()}>Retry</button></p> : null}
       {!snapshot && !error ? <p role="status" className="text-sm text-muted-foreground">Loading notifications…</p> : null}
       {snapshot ? <>
@@ -77,13 +86,13 @@ export function NotificationBell() {
         {snapshot.items.length === 0 ? <p className="text-sm text-muted-foreground">You’re all caught up. New enquiry notifications will appear here.</p> : null}
         <ul className="divide-y divide-border">
           {snapshot.items.map((item) => <li key={item.id} className="py-4">
-            <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">New enquiry</p>{!item.readAt ? <span className="rounded bg-accent px-2 py-0.5 text-xs font-semibold">Unread</span> : <span className="text-xs text-muted-foreground">Read</span>}{item.customerContext ? <span className="rounded bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">{item.customerContext === "new" ? "New customer" : "Existing customer"}</span> : null}</div>
+            <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">New enquiry</p>{item.customerContext ? <span className="rounded bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">{item.customerContext === "new" ? "New customer" : "Existing customer"}</span> : null}</div>
             <p className="mt-1 text-sm">{item.customerName ? `New ${item.propertyId ? "property" : "general"} enquiry from ${item.customerName}${item.customerContext === "existing" ? " (existing customer)" : ""}.` : "The associated enquiry is no longer available."}</p>
             {item.propertyId ? <p className="text-xs text-muted-foreground">Property {item.propertyId}</p> : null}
             <time className="text-xs text-muted-foreground" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</time>
             <div className="mt-2 flex gap-2">
-              {item.leadId ? <Button type="button" size="sm" disabled={pending} onClick={() => item.readAt ? (setOpen(false), router.push(`/admin/leads?lead=${encodeURIComponent(item.leadId!)}`)) : void mark(item.id, item.leadId)}>Open enquiry</Button> : null}
-              {!item.readAt ? <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => void mark(item.id)}>Mark as read</Button> : null}
+              {item.leadId ? <Button type="button" size="sm" disabled={pending} onClick={() => void mark(item.id, item.leadId)}>Open enquiry</Button> : null}
+              <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => void mark(item.id)}>Mark as read</Button>
             </div>
           </li>)}
         </ul>

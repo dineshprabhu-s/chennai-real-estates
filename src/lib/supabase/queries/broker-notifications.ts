@@ -12,23 +12,23 @@ export interface BrokerNotification {
   customerContext: NotificationCustomerContext | null;
   propertyId: string | null;
   createdAt: string;
-  readAt: string | null;
 }
 export interface NotificationSnapshot { items: BrokerNotification[]; unreadCount: number }
 
-/** Broker-only, bounded read; no phone, email or enquiry message is selected. */
+/** Broker-only, bounded read of unread notifications; no phone, email or enquiry message is selected. */
 export async function getBrokerNotifications(): Promise<NotificationSnapshot> {
   await requireBroker();
   const client = await createSupabaseServerClient();
   const [recent, unread] = await Promise.all([
-    client.from("broker_notifications").select("id,lead_id,notification_type,customer_context,created_at,read_at,leads(name,property_id,customers(name))")
+    client.from("broker_notifications").select("id,lead_id,notification_type,customer_context,created_at,leads(name,property_id,customers(name))")
+      .is("read_at", null)
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(20),
     client.from("broker_notifications").select("id", { count: "exact", head: true }).is("read_at", null),
   ]);
   if (recent.error || unread.error || typeof unread.count !== "number" || !recent.data) throw new Error("Failed to load broker notifications");
   type Row = {
     id: string; lead_id: string | null; customer_context: NotificationCustomerContext | null;
-    created_at: string; read_at: string | null;
+    created_at: string;
     leads: { name: string; property_id: string | null; customers: { name: string } | null } | null;
   };
   const items = (recent.data as unknown as Row[]).map((row) => ({
@@ -36,7 +36,7 @@ export async function getBrokerNotifications(): Promise<NotificationSnapshot> {
     // Prefer the current customer name; fall back to the enquiry snapshot.
     customerName: row.leads?.customers?.name ?? row.leads?.name ?? null,
     customerContext: row.customer_context,
-    propertyId: row.leads?.property_id ?? null, createdAt: row.created_at, readAt: row.read_at,
+    propertyId: row.leads?.property_id ?? null, createdAt: row.created_at,
   }));
   return { items, unreadCount: unread.count };
 }
