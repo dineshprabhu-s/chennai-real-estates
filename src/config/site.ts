@@ -26,8 +26,8 @@ export const siteConfig = {
     hours: "Monday to Saturday, 9:30 AM – 7:00 PM",
   },
   links: {
-    properties: "/properties",
     areas: "/areas",
+    howItWorks: "/how-it-works",
     contact: "/contact",
     adminLogin: "/admin/login",
     adminDashboard: "/admin/dashboard",

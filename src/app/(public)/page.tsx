@@ -1,11 +1,8 @@
 import {
   ArrowRight,
-  CalendarCheck,
   Check,
   MapPin,
-  MessageCircle,
   Phone,
-  Search,
   ShieldCheck,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -15,7 +12,6 @@ import { connection } from "next/server";
 import { AreaCard } from "@/components/areas/area-card";
 import { Container } from "@/components/common/container";
 import { SectionHeading } from "@/components/common/section-heading";
-import { HomeSearchForm } from "@/components/property/home-search-form";
 import { PropertyGrid } from "@/components/property/property-grid";
 import { PropertyIllustration } from "@/components/property/property-illustration";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +26,7 @@ import {
   getListingPriceLabel,
   listingTypeLabels,
 } from "@/modules/properties/constants";
+import { howItWorksSteps } from "@/modules/site/how-it-works";
 
 export const metadata: Metadata = {
   title: "Find your next home in Chennai",
@@ -42,27 +39,6 @@ const trustPoints = [
   "One local broker, start to finish",
   "Visits arranged around your schedule",
 ];
-
-const steps = [
-  {
-    icon: Search,
-    title: "Browse properties",
-    description:
-      "Use the catalogue filters to shortlist homes by transaction type, locality, configuration, budget, and facing.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Contact Chennai Real Estates",
-    description:
-      "Ask about a property by phone, WhatsApp where configured, or through the enquiry form. Get direct answers, not a call centre.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Arrange a property visit",
-    description:
-      "Pick the listings worth seeing and coordinate a site visit with the broker around your availability.",
-  },
-] as const;
 
 export default async function HomePage() {
   await connection();
@@ -97,8 +73,8 @@ export default async function HomePage() {
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg">
-                  <Link href={siteConfig.links.properties}>
-                    Explore Properties
+                  <Link href={siteConfig.links.areas}>
+                    Explore Areas
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 </Button>
@@ -172,8 +148,6 @@ export default async function HomePage() {
               ) : null}
             </div>
           </div>
-
-          <HomeSearchForm areas={areas} className="mt-14 lg:mt-16" />
         </Container>
       </section>
 
@@ -185,8 +159,8 @@ export default async function HomePage() {
             description="Selected sale, rent, and lease listings from the current catalogue. Every card shows the information the broker has supplied."
             action={
               <Button asChild variant="outline">
-                <Link href={siteConfig.links.properties}>
-                  View all properties
+                <Link href={siteConfig.links.areas}>
+                  Browse properties by area
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
@@ -279,7 +253,7 @@ export default async function HomePage() {
             </div>
 
             <ol className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {steps.map((step, index) => (
+              {howItWorksSteps.map((step, index) => (
                 <li key={step.title}>
                   <Card className="h-full gap-4 p-5">
                     <div className="flex items-center justify-between gap-3">

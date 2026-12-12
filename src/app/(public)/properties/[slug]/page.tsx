@@ -219,11 +219,11 @@ export default async function PropertyDetailPage({
   return (
     <Container className="py-10 sm:py-14">
       <Link
-        href="/properties"
+        href={area ? `/areas/${area.slug}` : siteConfig.links.areas}
         className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
-        All properties
+        {area ? `Back to ${area.name}` : "All areas"}
       </Link>
 
       {isUnapproved ? (
@@ -584,7 +584,9 @@ export default async function PropertyDetailPage({
               </p>
             </div>
             <Button asChild variant="outline" size="sm">
-              <Link href={`/properties?areaSlug=${property.areaSlug}`}>
+              <Link
+                href={area ? `/areas/${area.slug}` : siteConfig.links.areas}
+              >
                 View all in this area
                 <ArrowRight aria-hidden="true" />
               </Link>

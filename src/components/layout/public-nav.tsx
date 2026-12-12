@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { publicNavigation } from "@/config/navigation";
+import {
+  isNavigationItemActive,
+  publicNavigation,
+} from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
 export function PublicNav() {
@@ -12,9 +15,7 @@ export function PublicNav() {
   return (
     <nav aria-label="Primary" className="flex items-center gap-1">
       {publicNavigation.map((item) => {
-        const isActive = item.exact
-          ? pathname === item.href
-          : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const isActive = isNavigationItemActive(item, pathname);
 
         return (
           <Link

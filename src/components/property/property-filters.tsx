@@ -24,6 +24,10 @@ interface AreaOption {
 interface PropertyFiltersFormProps {
   areas: AreaOption[];
   filters: PropertyFilters;
+  /** Where the form submits. Area pages pass their own path. */
+  action?: string;
+  /** Where "Clear filters" returns to. */
+  clearHref?: string;
   className?: string;
 }
 
@@ -33,11 +37,13 @@ const labelClass =
 export function PropertyFiltersForm({
   areas,
   filters,
+  action = "/areas",
+  clearHref = "/areas",
   className,
 }: PropertyFiltersFormProps) {
   return (
     <form
-      action="/properties"
+      action={action}
       method="get"
       className={cn(
         "rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5",
@@ -78,24 +84,26 @@ export function PropertyFiltersForm({
           </NativeSelect>
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor="filter-area" className={labelClass}>
-            Locality
-          </label>
-          <NativeSelect
-            id="filter-area"
-            name="areaSlug"
-            defaultValue={filters.areaSlug ?? ""}
-            className="h-10 bg-background"
-          >
-            <option value="">All localities</option>
-            {areas.map((area) => (
-              <option key={area.slug} value={area.slug}>
-                {area.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
+        {areas.length > 0 ? (
+          <div className="space-y-2">
+            <label htmlFor="filter-area" className={labelClass}>
+              Locality
+            </label>
+            <NativeSelect
+              id="filter-area"
+              name="areaSlug"
+              defaultValue={filters.areaSlug ?? ""}
+              className="h-10 bg-background"
+            >
+              <option value="">All localities</option>
+              {areas.map((area) => (
+                <option key={area.slug} value={area.slug}>
+                  {area.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+        ) : null}
 
         <div className="space-y-2">
           <label htmlFor="filter-category" className={labelClass}>
@@ -214,7 +222,7 @@ export function PropertyFiltersForm({
         <div className="flex flex-col gap-2 sm:flex-row">
           {hasActivePropertyFilters(filters) ? (
             <Button asChild variant="ghost">
-              <Link href="/properties">
+              <Link href={clearHref}>
                 <RotateCcw aria-hidden="true" />
                 Clear filters
               </Link>

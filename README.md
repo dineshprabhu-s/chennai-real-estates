@@ -65,10 +65,12 @@ The Supabase settings are validated lazily by `src/lib/env.ts`. Restart the dev 
 | Public | Broker / admin |
 | --- | --- |
 | `/` — home | `/admin/login` — broker sign-in |
-| `/properties` and `/properties/[slug]` | `/admin/dashboard` — overview |
-| `/areas` and `/areas/[slug]` | `/admin/properties` — property management |
-| `/contact` — general or property-context enquiry | `/admin/properties/new` and `/admin/properties/[id]/edit` |
-| | `/admin/leads` — enquiry inbox |
+| `/areas` — area directory with public listing counts | `/admin/dashboard` — overview |
+| `/areas/[slug]` — area guide, filters and available properties | `/admin/properties` — property management |
+| `/properties` — permanent redirect to `/areas` | `/admin/properties/new` and `/admin/properties/[id]/edit` |
+| `/properties/[slug]` — public property detail | `/admin/leads` — enquiry inbox |
+| `/how-it-works` — process overview | |
+| `/contact` — general or property-context enquiry | |
 | | `/admin/customers` — customer directory |
 | | `/admin/customers/[id]` — customer details and enquiry history |
 | | `/admin/areas` — area management |

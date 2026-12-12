@@ -14,35 +14,35 @@ You do not need an account to browse or send an enquiry. You may use the **Conta
 
 ### 2. Exploring the home page
 
-The main navigation contains **Home**, **Properties**, **Areas** and **Contact**. On a smaller screen, open the navigation menu to see the links.
+The main navigation contains **Home**, **Areas**, **How it works** and **Contact**. On a smaller screen, open the navigation menu to see the links. **Areas** stays highlighted while you are browsing an area or a property.
 
-The home page has a property search, a **Featured properties** section and **Popular localities**. Select **Explore Properties** to open the catalogue, or choose an area to explore its guide and listings. Choose **Contact** when you want to ask the broker a general question.
+The home page has a **Featured properties** section and **Popular localities**. Select **Explore Areas** to browse the area directory, or choose an area to explore its guide and listings. Choose **Contact** when you want to ask the broker a general question, or **How it works** to read the three-step process.
 
 ### 3. Browsing and searching properties
 
-1. Select **Properties** in the navigation or **Explore Properties** on the home page.
-2. Browse the property cards. A card can show the title, area, transaction type, price, status and available facts such as configuration or size.
-3. Select a property to open its full details.
-4. To narrow the list, enter or choose any of the filters below and select **Apply filters**. Select **Clear filters** to return to the wider list.
+1. Select **Areas** in the navigation or **Explore Areas** on the home page.
+2. Select an area card to open that area's property list.
+3. Browse the property cards. A card can show the title, area, transaction type, price, status and available facts such as configuration or size.
+4. Select a property to open its full details.
+5. To narrow the list, enter or choose any of the filters below and select **Apply filters**. Select **Clear filters** to return to the area's full list.
 
 | Filter | What it means |
 |---|---|
 | **Locality or keyword** | Search using a place, property title, ID or a landmark mentioned in a listing. |
 | **Transaction** | Choose sale, rent or lease. |
-| **Locality** | Choose a listed area. |
 | **Property category** | Choose apartment, independent house, villa or plot. |
 | **Property type** | Choose a layout such as 1 RK or 2 BHK. |
 | **Bedrooms** | Choose the number of bedrooms; **4+ bedrooms** includes four or more. |
 | **Facing** | Choose a listed direction. Confirm what the direction refers to with the broker. |
 | **Minimum price (₹)** / **Maximum price (₹)** | Set a price range. The amount is the listed sale price, monthly rent or lease amount, depending on the transaction. |
 
-If no properties match, widen or clear the filters. There is no separate sorting control or page-by-page browsing control in the current catalogue. Availability should always be confirmed with the broker.
+If no properties match, widen or clear the filters. There is no separate sorting control or page-by-page browsing control in the current area listings. Availability should always be confirmed with the broker.
 
 ### Browsing areas
 
-Select **Areas** in the navigation to browse the available neighbourhoods. Enter a locality name or pincode and select **Search areas**; use **Clear** to see all areas again. Select an area card to open its guide, highlights and public listings.
+Select **Areas** in the navigation to browse the available neighbourhoods. Each card shows the area name and its number of public listings. Enter a locality name or pincode and select **Search areas**; use **Clear** to see all areas again. Select an area card to open its guide, highlights and available properties.
 
-On the area page, choose a transaction type to show sale, rent or lease listings, or clear the selection to see all types. You can also open the full catalogue for that area. Select a property card to read its details and send an enquiry to the broker. Area property counts reflect public listings.
+On the area page, use the filters described above; the area itself is fixed by the page you opened. The page shows how many properties are available and how many match your filters. Select a property card to read its details and send an enquiry to the broker. Area property counts reflect public listings. If an area has no public listings yet, the page says so and links back to all areas.
 
 ### 4. Understanding a property page
 

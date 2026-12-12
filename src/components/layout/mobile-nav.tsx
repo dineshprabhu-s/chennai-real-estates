@@ -2,19 +2,24 @@
 
 import { Menu, Phone, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { BrandMark } from "@/components/common/logo";
 import { WhatsAppEnquiryButton } from "@/components/property/whatsapp-enquiry-button";
 import { buttonVariants } from "@/components/ui/button";
-import { publicNavigation } from "@/config/navigation";
+import {
+  isNavigationItemActive,
+  publicNavigation,
+} from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { cn } from "@/lib/utils";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useScrollLock(open);
@@ -98,16 +103,26 @@ export function MobileNav() {
                 aria-label="Mobile primary"
                 className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-6"
               >
-                {publicNavigation.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="rounded-lg px-3 py-3.5 font-display text-3xl tracking-tight text-foreground transition-colors hover:bg-muted"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+                {publicNavigation.map((item) => {
+                  const isActive = isNavigationItemActive(item, pathname);
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "rounded-lg px-3 py-3.5 font-display text-3xl tracking-tight transition-colors hover:bg-muted",
+                        isActive
+                          ? "bg-muted text-foreground"
+                          : "text-foreground",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
               </nav>
 
               <div className="space-y-3 border-t border-border px-4 py-6">

@@ -122,7 +122,7 @@ export default async function AreasPage({ searchParams }: AreasPageProps) {
             />
           ))}
         </div>
-      ) : (
+      ) : query ? (
         <EmptyState
           className="mt-8"
           icon={Search}
@@ -136,6 +136,13 @@ export default async function AreasPage({ searchParams }: AreasPageProps) {
               </Link>
             </Button>
           }
+        />
+      ) : (
+        <EmptyState
+          className="mt-8"
+          icon={MapPin}
+          title="No areas are available yet"
+          description="Area guides will appear here once they are published."
         />
       )}
     </Container>

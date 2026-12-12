@@ -88,10 +88,11 @@ Public routes depend on anonymous queries and shared presentation; broker routes
 | Route | Purpose / access | Components / data source |
 |---|---|---|
 | `/` | Public homepage | Featured properties, active areas and public counts from anonymous queries |
-| `/properties` | Public catalogue | `PropertyFiltersForm`, `PropertyGrid`; public properties and areas |
+| `/areas` | Public area directory | Area cards, search, public property counts |
+| `/areas/[slug]` | Public area guide | Active area, its public properties, `PropertyFiltersForm` |
+| `/properties` | Public redirect | Permanent (`308`) redirect to `/areas` configured in `next.config.ts` |
 | `/properties/[slug]` | Public property detail | `PropertyGallery`, `ContactForm`, related listings; public queries |
-| `/areas` | Public area directory | Area cards, search, public counts |
-| `/areas/[slug]` | Public area guide | Active area, public properties, listing-type filter |
+| `/how-it-works` | Public process overview | Shared `howItWorksSteps` content |
 | `/contact` | Public enquiry | `ContactForm`, optional explicit property context |
 | `/admin` | Admin redirect | Redirects to dashboard, subject to proxy |
 | `/admin/login` | Public login | `LoginForm`, `loginAction`, Supabase Auth |
@@ -317,13 +318,15 @@ When changing RLS or grants, use a forward migration and test each anonymous, no
 
 `src/app/(public)/page.tsx` uses `connection()` and parallel featured (limit three), public area and public property queries. Featured ordering is by ID. `withPublicPropertyCounts` counts returned public rows, not all inventory; four curated area slugs appear first, new areas follow by slug.
 
-### 10.2 Catalogue
+### 10.2 Area directory and area listings
 
-`/properties` fetches public rows and active areas server-side, parses URL parameters using `parsePropertyFilters`, then filters with `filterProperties`. Filters cover keyword, transaction, area, category, configuration, bedrooms, price and facing. Search uses public ID/title/summary/locality/area/landmark. There is no server-side pagination or full-text search; backend response limits may truncate large catalogues. `PropertyCard` links to the slug and `PropertyGrid` renders empty states.
+`/areas` lists every active area from `getPublicAreas`, ordered by the curated slugs and then by slug, with public property counts from `withPublicPropertyCounts`. It also supports a locality/pincode search. Areas with zero public listings remain visible and use the area page's empty state.
+
+`/areas/[slug]` resolves the active area and fetches its public properties with `getPublicPropertiesByArea`. It parses URL parameters using `parsePropertyFilters`, clears any stray `areaSlug`, then filters with `filterProperties`. Filters cover keyword, transaction, category, configuration, bedrooms, price and facing. Search uses public ID/title/summary/locality/area/landmark. There is no server-side pagination, sorting or full-text search; backend response limits may truncate large catalogues. `PropertyCard` links to the property slug and `PropertyGrid` renders filtered and empty states. `/properties` is a permanent redirect to `/areas`, while `/properties/[slug]` remains the canonical detail URL.
 
 ### 10.3 Property detail
 
-`getPublicPropertyBySlug` permits only available/under-offer records. The page retrieves the active area when available and same-area public listings. Related items exclude the current ID, prioritize the same property **type**, then sort updated date descending and ID ascending; maximum three. Gallery images are illustrations, not uploaded photographs. Enquiry context uses the permanent ID, not editable text or private WhatsApp reference.
+`getPublicPropertyBySlug` permits only available/under-offer records. The page retrieves the active area when available and same-area public listings. The back link returns to the property's area page when known, otherwise to `/areas`. Related items exclude the current ID, prioritize the same property **type**, then sort updated date descending and ID ascending; maximum three. Gallery images are illustrations, not uploaded photographs. Enquiry context uses the permanent ID, not editable text or private WhatsApp reference.
 
 ### 10.4 Contact
 
@@ -331,7 +334,7 @@ When changing RLS or grants, use a forward migration and test each anonymous, no
 
 ### 10.5 Navigation and responsive behavior
 
-Public layout uses header, footer and mobile navigation; admin uses `AdminShell`, sidebar, header and mobile navigation. Tailwind breakpoints switch grids, tables and cards. `next/link` drives navigation; catalogue filters use URL search parameters and server rendering. See §11 for the sensitive-form fallback.
+Public layout uses header, footer and mobile navigation; admin uses `AdminShell`, sidebar, header and mobile navigation. The public header contains Home, Areas, How it works and Contact in that order. `isNavigationItemActive` drives both menus and keeps Areas active on `/areas/*` and `/properties/*`. The home page links into `/areas`; area filters use URL search parameters and server rendering. Tailwind breakpoints switch grids, tables and cards. `next/link` drives navigation. See §11 for the sensitive-form fallback.
 
 ## 11. Public enquiry submission: end-to-end
 

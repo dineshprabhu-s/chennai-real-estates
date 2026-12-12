@@ -1,4 +1,10 @@
-import { ArrowLeft, ArrowRight, Check, MapPin, RotateCcw } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  MapPin,
+  RotateCcw,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,37 +12,26 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/common/container";
 import { Notice } from "@/components/common/notice";
 import { PageHeader } from "@/components/common/page-header";
+import { PropertyFiltersForm } from "@/components/property/property-filters";
 import { PropertyGrid } from "@/components/property/property-grid";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { siteConfig } from "@/config/site";
 import { getPublicAreaBySlug } from "@/lib/supabase/queries/areas";
-import {
-  listingTypeLabels,
-  listingTypeOptions,
-} from "@/modules/properties/constants";
 import { getPublicPropertiesByArea } from "@/lib/supabase/queries/properties";
-import type { ListingType } from "@/types/property";
-import { cn } from "@/lib/utils";
+import {
+  countActivePropertyFilters,
+  filterProperties,
+  parsePropertyFilters,
+  type PropertySearchParams,
+} from "@/modules/properties/filters";
 
 export const instant = false;
 
 interface AreaPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function parseListingType(
-  value: string | string[] | undefined,
-): ListingType | null {
-  const raw = Array.isArray(value) ? value[0] : value;
-
-  if (!raw) {
-    return null;
-  }
-
-  return listingTypeOptions.find((option) => option.value === raw)?.value ?? null;
+  searchParams: Promise<PropertySearchParams>;
 }
 
 export async function generateMetadata({
@@ -72,34 +67,45 @@ export default async function AreaDetailPage({
     notFound();
   }
 
-  const selectedListingType = parseListingType(query.listingType);
+  const areaHref = `/areas/${area.slug}`;
+  // The route already scopes listings to this area, so a stray `areaSlug`
+  // parameter must not filter them out.
+  const filters = { ...parsePropertyFilters(query), areaSlug: null };
   const allProperties = await getPublicPropertiesByArea(area.slug);
-  const properties = selectedListingType
-    ? allProperties.filter(
-        (property) => property.listingType === selectedListingType,
-      )
-    : allProperties;
-
-  const filterOptions: Array<{
-    value: ListingType | null;
-    label: string;
-  }> = [
-    { value: null, label: "All listings" },
-    ...listingTypeOptions.map((option) => ({
-      value: option.value,
-      label: option.label,
-    })),
-  ];
+  const properties = filterProperties(allProperties, filters);
+  const activeFilterCount = countActivePropertyFilters(filters);
 
   return (
     <Container className="py-10 sm:py-14">
-      <Link
-        href="/areas"
-        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        All areas
-      </Link>
+      <nav aria-label="Breadcrumb">
+        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+          <li>
+            <Link
+              href="/"
+              className="rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25"
+            >
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRight className="size-3.5" />
+          </li>
+          <li>
+            <Link
+              href="/areas"
+              className="rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25"
+            >
+              Areas
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRight className="size-3.5" />
+          </li>
+          <li aria-current="page" className="font-medium text-foreground">
+            {area.name}
+          </li>
+        </ol>
+      </nav>
 
       <div className="mt-7">
         <PageHeader
@@ -160,86 +166,63 @@ export default async function AreaDetailPage({
       </div>
 
       <section aria-labelledby="area-listings" className="mt-14">
-        <div className="flex flex-col gap-5 border-b border-border pb-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2
-                id="area-listings"
-                className="font-display text-3xl tracking-tight text-foreground"
-              >
-                Available in {area.name}
-              </h2>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                {properties.length}{" "}
-                {properties.length === 1 ? "listing" : "listings"}
-                {selectedListingType
-                  ? ` · ${listingTypeLabels[selectedListingType]}`
-                  : " · all transaction types"}
-              </p>
-            </div>
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/properties?areaSlug=${area.slug}`}>
-                Open in full catalogue
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {filterOptions.map((option) => {
-              const href = option.value
-                ? `/areas/${area.slug}?listingType=${option.value}`
-                : `/areas/${area.slug}`;
-              const active = option.value === selectedListingType;
-
-              return (
-                <Link
-                  key={option.label}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                    active
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background text-muted-foreground hover:border-primary/30 hover:text-primary",
-                  )}
-                >
-                  {option.label}
-                </Link>
-              );
-            })}
-            {selectedListingType ? (
-              <Link
-                href={`/areas/${area.slug}`}
-                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-primary underline-offset-4 hover:underline"
-              >
-                <RotateCcw aria-hidden="true" className="size-3" />
-                Clear
-              </Link>
-            ) : null}
-          </div>
+        <div className="border-b border-border pb-5">
+          <h2
+            id="area-listings"
+            className="font-display text-3xl tracking-tight text-foreground"
+          >
+            Available in {area.name}
+          </h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Showing{" "}
+            <span className="font-semibold text-foreground">
+              {properties.length}
+            </span>{" "}
+            of{" "}
+            <span className="font-semibold text-foreground">
+              {allProperties.length}
+            </span>{" "}
+            {allProperties.length === 1 ? "property" : "properties"}
+            {activeFilterCount > 0
+              ? ` · ${activeFilterCount} ${
+                  activeFilterCount === 1 ? "filter" : "filters"
+                } applied`
+              : " · all current listings"}
+          </p>
         </div>
+
+        <PropertyFiltersForm
+          areas={[]}
+          filters={filters}
+          action={areaHref}
+          clearHref={areaHref}
+          className="mt-8"
+        />
 
         <PropertyGrid
           className="mt-8"
           properties={properties}
           emptyTitle={
-            selectedListingType
-              ? `No ${listingTypeLabels[selectedListingType].toLowerCase()} listings in ${area.name}`
-              : `No listings in ${area.name} yet`
+            activeFilterCount > 0
+              ? "No properties match these filters"
+              : `No available properties in ${area.name} yet`
           }
-          emptyDescription="Try another transaction type or browse the full catalogue for nearby options."
+          emptyDescription={
+            activeFilterCount > 0
+              ? "Try a broader transaction type, configuration, or price range."
+              : "New listings will appear here once they are published. Browse other areas in the meantime."
+          }
           emptyAction={
-            selectedListingType ? (
+            activeFilterCount > 0 ? (
               <Button asChild variant="outline">
-                <Link href={`/areas/${area.slug}`}>
+                <Link href={areaHref}>
                   <RotateCcw aria-hidden="true" />
-                  Clear transaction filter
+                  Clear filters
                 </Link>
               </Button>
             ) : (
               <Button asChild variant="outline">
-                <Link href="/properties">Browse all properties</Link>
+                <Link href="/areas">Browse all areas</Link>
               </Button>
             )
           }

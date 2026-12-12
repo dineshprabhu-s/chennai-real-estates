@@ -28,11 +28,11 @@ export default function NotFound() {
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
             The page you are looking for may have moved, or the link may be
-            incorrect. Head back to the listings or start from the homepage.
+            incorrect. Head back to the areas or start from the homepage.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild>
-              <Link href="/properties">Browse properties</Link>
+              <Link href="/areas">Browse areas</Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/">Back to homepage</Link>
